@@ -7,7 +7,8 @@ Sources:
   https://servicos.dnit.gov.br/dadospnct  (Downloads, Volume Médio Diário Anual)
 
 Rules:
-- A stretch is ten kilometers of one highway in one state, by the kilometer mark of the crash.
+- A stretch is ten kilometers of one highway in one state, by the kilometer mark of the crash. Another length
+  can be given on the command line, to test whether the results depend on it.
 - The traffic of a stretch in a year is the sum, over the DNIT segments inside it, of vehicles a day in both
   directions x kilometers x 365. A stretch counts only when DNIT segments cover 8 to 12 of its 10 km: less is
   a gap, and more means two segments describe the same kilometers.
@@ -16,13 +17,14 @@ Rules:
 - The DNIT files of 2017 and 2021 have another layout. Those years use the files of 2018 and 2020.
 - Every forecast of a year uses only earlier years.
 
-Usage: python road_traffic.py   (needs openpyxl to read the DNIT files)
+Usage: python road_traffic.py [KILOMETERS, 10 if not given]   (needs openpyxl to read the DNIT files)
 """
 from collections import Counter, defaultdict
 import csv
 import io
 import json
 import math
+import sys
 import zipfile
 
 import openpyxl
@@ -38,6 +40,7 @@ TRAFFIC_YEARS = (2018, 2019, 2020, 2022, 2023, 2024, 2025)
 NEAREST = {2017: 2018, 2021: 2020}
 YEARS = range(2017, 2026)
 SHARE = 0.10
+LENGTH = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 
 
 def load():
@@ -90,7 +93,7 @@ print("DNIT segments used:", len(data["segments"]), "| planned segments left out
 # Deaths, crashes and serious injuries of each stretch and year.
 deaths, crashes, hurt = defaultdict(Counter), defaultdict(Counter), defaultdict(Counter)
 for year, state, road, mark, dead, serious in data["crashes"]:
-    stretch = (state, road, int(mark // 10))
+    stretch = (state, road, int(mark // LENGTH))
     deaths[year][stretch] += dead
     crashes[year][stretch] += 1
     hurt[year][stretch] += serious
@@ -98,9 +101,9 @@ for year, state, road, mark, dead, serious in data["crashes"]:
 # Traffic of each stretch and year, in vehicle-kilometers, and the kilometers that DNIT segments cover.
 travel, covered, dual = defaultdict(Counter), defaultdict(Counter), defaultdict(Counter)
 for year, state, road, start, end, volume, legend, kind, code in data["segments"]:
-    first, last = int(start // 10), int(math.ceil(end / 10))
+    first, last = int(start // LENGTH), int(math.ceil(end / LENGTH))
     for part in range(first, last):
-        length = min(end, 10 * part + 10) - max(start, 10 * part)
+        length = min(end, LENGTH * part + LENGTH) - max(start, LENGTH * part)
         if length <= 0:
             continue
         stretch = (state, road, part)
@@ -114,10 +117,10 @@ def traffic(year):
 
 
 # Two segments of different versions can describe the same kilometers, so a stretch can show more than 10 km.
-usable = {y: {s for s, km in covered[y].items() if 8 <= km <= 12} for y in TRAFFIC_YEARS}
+usable = {y: {s for s, km in covered[y].items() if 0.8 * LENGTH <= km <= 1.2 * LENGTH} for y in TRAFFIC_YEARS}
 units = sorted(set.intersection(*usable.values()))
 print("stretches with a crash in any year:", len(set().union(*(set(c) for c in crashes.values()))))
-print("stretches with traffic for every year:", len(units), "| covered in 2024 by more than 12 km, left out:", sum(km > 12 for km in covered[2024].values()))
+print("stretches with traffic for every year:", len(units), f"| covered in 2024 by more than {1.2 * LENGTH:g} km, left out:", sum(km > 1.2 * LENGTH for km in covered[2024].values()))
 inside = set(units)
 for year in YEARS:
     total, kept = sum(deaths[year].values()), sum(n for s, n in deaths[year].items() if s in inside)
@@ -132,7 +135,7 @@ for i in range(5):
     group = by_volume[i * len(units) // 5:(i + 1) * len(units) // 5]
     dead = sum(deaths[y][s] for y in recent for s in group)
     moved = sum(travel[traffic(y)][s] for y in recent for s in group)
-    daily = [travel[2024][s] / 3650 for s in group]
+    daily = [travel[2024][s] / 365 / LENGTH for s in group]
     print(f"  fifth {i + 1}: {daily[0]:,.0f} to {daily[-1]:,.0f} vehicles a day; {dead} deaths ({100 * dead / sum(deaths[y][s] for y in recent for s in units):.0f}%); {dead / moved * 1e8:.2f} per 100 million vehicle-km")
 for label, flag in (("mostly dual carriageway", True), ("mostly single carriageway", False)):
     group = [s for s in units if (dual[2024][s] > covered[2024][s] / 2) == flag]

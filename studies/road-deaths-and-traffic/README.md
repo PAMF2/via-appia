@@ -54,6 +54,25 @@ It depends on the question.
 
 So the first check was right about counts and wrong as a guide to risk. Crashes follow traffic, which is much of why a crash list finds next year's deaths. To find where a trip is most dangerous, past deaths for the traffic carried point better.
 
+## Does the length of the stretch matter?
+
+[@Eduardo-Ferraz](https://github.com/Eduardo-Ferraz) ran the same lists with stretches of 5 and 20 km, a test this page named as able to change the result. His numbers and ours are the same.
+
+| List made from | 5 km | 10 km | 20 km |
+| --- | --- | --- | --- |
+| Deaths, last year | 25.6% | 26.2% | 27.0% |
+| Crashes, last year | 31.0% | 30.5% | 29.2% |
+| Deaths, last 3 years | 28.9% | 30.1% | 29.7% |
+| Crashes, last 3 years | 31.4% | 30.6% | 29.2% |
+| Regression | 32.2% | 31.7% | 30.7% |
+| Next year's death rate, by crashes per vehicle-km, last 3 years | 1.97 | 1.88 | 1.78 |
+| Next year's death rate, by deaths per vehicle-km, last 3 years | 2.55 | 2.64 | 2.59 |
+| Next year's death rate, by the regression divided by traffic | 2.73 | 2.75 | 2.54 |
+
+- **The two main answers hold at the three lengths.** Last year's crashes beat last year's deaths in each of the seven years. By rate, three years of deaths beat three years of crashes in each of the seven years.
+- **With three years of data, the crash list loses its lead as the stretch grows.** It beats the death list in seven of seven years at 5 km, in five at 10 km and in none at 20 km. A longer stretch has more deaths, so its count may depend less on chance. That reason was not tested.
+- **At 20 km the regression is no longer the best list by rate.** Plain deaths per vehicle-kilometer win in six of the seven years, by little.
+
 ## Other results
 
 - **The network has 3.8 to 4.8 deaths per 100 million vehicle-kilometers** in each year from 2017 to 2025.
@@ -83,7 +102,7 @@ So the first check was right about counts and wrong as a guide to risk. Crashes 
 ## What would change this
 
 - Real counts from the counters, in place of the model, giving another ranking on the stretches that have a counter.
-- The same test with stretches of 5 or 20 km giving another order of the lists.
+- A stretch length outside 5 to 20 km giving another order for the two main answers. Inside that range they hold, as the section above shows.
 
 ## Repeat it
 
@@ -91,6 +110,8 @@ Python 3.10 or newer. `road_traffic.py` needs `openpyxl` to read the DNIT files.
 
 ```sh
 python road_traffic.py > road-traffic.out
+python road_traffic.py 5 > road-traffic-5.out
+python road_traffic.py 20 > road-traffic-20.out
 python road_map.py br-116.svg > road-map.out
 ```
 
