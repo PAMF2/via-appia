@@ -1,0 +1,5 @@
+data/osm_extract.txt and net/intersection.net.xml contain information from OpenStreetMap,
+(c) OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+
+Code and documentation in this folder: Apache-2.0.
