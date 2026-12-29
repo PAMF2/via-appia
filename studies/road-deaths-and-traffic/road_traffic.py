@@ -15,7 +15,8 @@ Rules:
 - Segments that DNIT marks as planned are left out. They are not federal road yet, and the police record
   almost no crash on them.
 - The DNIT files of 2017 and 2021 have another layout. Those years use the files of 2018 and 2020.
-- Every forecast of a year uses only earlier years.
+- This is a retrospective comparison on a fixed set of stretches with coverage through 2025.
+  Rankings use past crash records. The upper bound uses the actual deaths in the year scored.
 
 Usage: python road_traffic.py [KILOMETERS, 10 if not given]   (needs openpyxl to read the DNIT files)
 """
@@ -187,7 +188,7 @@ def history(year, source, span=3):
 
 
 def describe(year):
-    """What is known about each stretch before `year` begins."""
+    """Past crash history and lagged traffic, with the file substitutions in NEAREST."""
     moved = {s: travel[traffic(year - 1)][s] for s in units}
     d3, c3, h3 = history(year, deaths), history(year, crashes), history(year, hurt)
     return {s: [1.0, math.log(moved[s] / 1e8), math.log1p(c3[s]), math.log1p(d3[s]), math.log1p(h3[s]),
@@ -224,7 +225,7 @@ for year in range(2019, 2026):
     moved = {s: travel[traffic(year - 1)][s] for s in units}
     rates, shape = shrunk(year)
     pull.append(shape)
-    # The regression learns from every earlier year, starting with 2018, whose past is 2017 alone.
+    # The first training year pairs 2017 crash history with the 2018 traffic proxy.
     train_x, train_y = [], []
     for earlier in range(2018, year):
         look = describe(earlier)
@@ -279,6 +280,7 @@ for year in range(2019, 2026):
         train_y += [deaths[earlier][s] for s in units]
     weights = fit(train_x, train_y)
     look = describe(year)
+    # Normalize historical annual averages by the last available proxy for prior-year traffic.
     scores = {
         rate_names[0]: {s: deaths[year - 1][s] / moved[s] for s in units},
         rate_names[1]: {s: d3[s] / moved[s] for s in units},

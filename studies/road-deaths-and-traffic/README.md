@@ -1,6 +1,6 @@
 # Road deaths and the traffic a road carries
 
-Which stretches of Brazil's federal highways have the most deaths for the traffic they carry? This study joins every crash the Federal Highway Police recorded from 2017 to 2025 with the traffic that DNIT estimates for each road segment.
+Which stretches of Brazil's federal highways have the most deaths for the traffic they carry? This study compares 631,306 federal highway crash records from 2017 to 2025 with traffic estimates from DNIT. Another 1,407 records lacked a usable highway number or kilometer mark.
 
 It answers a question from the [road deaths discussion](https://github.com/orgs/Tokens4Humanity/discussions/15): the stretches with the most crashes pointed to next year's deaths better than the stretches with the most deaths. Does that still hold once the number of vehicles is counted?
 
@@ -10,10 +10,10 @@ It answers a question from the [road deaths discussion](https://github.com/orgs/
 
 BR-116 runs from Ceará to the border with Uruguay. From 2021 to 2025 it had 2,872 deaths on the 384 stretches of 10 km that have a traffic figure.
 
-- **By deaths, the worst tenth is mostly the road between São Paulo and Rio de Janeiro.** Those 38 stretches hold 34% of the deaths and 33% of the traffic. They are the worst mostly because they are the busiest.
+- **By deaths, the worst tenth is mostly the road between São Paulo and Rio de Janeiro.** Those 38 stretches hold 34% of the deaths and 33% of the traffic.
 - **By deaths for the traffic carried, the worst tenth moves north.** Those 38 stretches are mostly in Minas Gerais, Bahia and Ceará. They hold 21% of the deaths with 5% of the traffic.
 - **Only 7 of the 38 stretches are on both lists.**
-- **The busiest stretch is the first by deaths and the 210th by rate.** São Paulo km 220 to 230 had 65 deaths and about 94,000 vehicles a day, or 3.8 deaths per 100 million vehicle-kilometers. Minas Gerais km 280 to 290 had 42 deaths and about 6,300 vehicles a day, or 36.7.
+- **The stretch with the most deaths ranks 210th by rate.** São Paulo km 220 to 230 had 65 deaths and about 94,000 vehicles a day, or 3.8 deaths per 100 million vehicle-kilometers. Minas Gerais km 280 to 290 had 42 deaths and about 6,300 vehicles a day, or 36.7.
 
 The lists of ten stretches are in [road-map.out](road-map.out).
 
@@ -21,7 +21,9 @@ The lists of ten stretches are in [road-map.out](road-map.out).
 
 It depends on the question.
 
-**Where will next year's deaths be?** Each list below has the worst tenth of the 5,160 stretches, made with earlier years only. The number is the share of the next year's deaths that happened on the listed stretches, on average for 2019 to 2025.
+**Which lists captured the most deaths the following year?** For each year from 2019 through 2025, we ranked the same 5,160 stretches and selected the top 516. The table shows the average share of that year's deaths on those 516 stretches, among deaths on all 5,160.
+
+This is a retrospective comparison. We used traffic coverage through 2025 to decide which stretches qualified, even for the 2019 test. A planner making a list in 2019 would not yet have known which roads would qualify.
 
 | List made from | Share of next year's deaths |
 | --- | --- |
@@ -32,14 +34,14 @@ It depends on the question.
 | Crashes, last 3 years | 30.6% |
 | Deaths and traffic, all earlier years | 31.3% |
 | Regression on traffic, crashes, deaths, serious injuries and lanes | 31.7% |
-| The year itself, which no list can beat | 51.4% |
+| Actual deaths that year (upper bound) | 51.4% |
 
 - **The crash list still beats the death list of one year**, 30.5% against 26.2%, in each of the seven years.
 - **Traffic alone does as well as last year's deaths**, 26.6% against 26.2%. A list of one year of deaths shows little more than where the vehicles are.
-- **The two models are best, by little.** The regression gains 1.2 points over the crash list and beats it in each of the seven years. The other model beats it in six.
-- **Even a perfect list holds 51.4%.** Deaths are spread over the network, so no list of a tenth of the road can hold most of them.
+- **The regression improves on last year's crash list by 1.2 percentage points on average.** It captures a larger share of deaths in all seven years. The model using deaths and traffic from all earlier years does so in six.
+- **The upper bound is 51.4%.** Even choosing the 516 stretches after seeing that year's deaths would miss nearly half of them on average.
 
-**Where is the risk highest for each vehicle?** Here each list has the worst tenth by rate. The number is the next year's deaths per vehicle-kilometer on the listed stretches, as a multiple of all stretches together.
+**Which lists picked out stretches with the highest death rates?** For each year we divided the death rate on the selected stretches by the rate on all 5,160. Both rates use deaths and vehicle-kilometers for the year being scored. The table shows the average of those seven ratios.
 
 | List made from | Next year's death rate, all stretches = 1 |
 | --- | --- |
@@ -52,7 +54,7 @@ It depends on the question.
 - **Once traffic is counted, the crash list loses.** Stretches chosen by three years of deaths per vehicle-kilometer have 2.6 times the death rate of the network in the next year. Stretches chosen by crashes per vehicle-kilometer have 1.9 times.
 - **Three years are better than one**, 2.64 against 2.25.
 
-So the first check was right about counts and wrong as a guide to risk. Crashes follow traffic, which is much of why a crash list finds next year's deaths. To find where a trip is most dangerous, past deaths for the traffic carried point better.
+The choice depends on what the list is for. Past crashes picked out stretches with more deaths in total. Past deaths adjusted for traffic picked out stretches with more deaths per vehicle-kilometer.
 
 ## Does the length of the stretch matter?
 
@@ -75,8 +77,8 @@ So the first check was right about counts and wrong as a guide to risk. Crashes 
 
 ## Other results
 
-- **The network has 3.8 to 4.8 deaths per 100 million vehicle-kilometers** in each year from 2017 to 2025.
-- **The busiest fifth of the stretches is the safest for each vehicle**, 3.00 against 4.93 to 5.63 in the other four fifths. It also holds 41% of the deaths.
+- **The 5,160 stretches had 3.8 to 4.8 deaths per 100 million vehicle-kilometers** in each year from 2017 to 2025.
+- **The busiest fifth by 2024 traffic had the lowest death rate in 2022–2025**, 3.00 against 4.93 to 5.63 in the other four fifths. It also holds 41% of the deaths.
 - **Dual carriageways have 2.43 deaths per 100 million vehicle-kilometers and single carriageways 5.01**, from 2022 to 2025.
 
 ## How it was tested
@@ -85,19 +87,20 @@ So the first check was right about counts and wrong as a guide to risk. Crashes 
 - **Traffic** is DNIT's estimate of vehicles a day in both directions (VMDa) for each road segment. The traffic of a stretch in a year is vehicles a day × kilometers × 365, summed over the segments inside it.
 - **A stretch counts** when DNIT segments cover 8 to 12 of its 10 km in every year with a file. Less is a gap. More means two segments describe the same kilometers.
 - **Planned segments are left out.** DNIT gives a traffic figure to roads it marks as planned, 1,794 rows in the 2024 file. They are not federal road yet and the police record almost no crash there. The reviewer found that my first run counted them, which made every list look better than it is.
-- **Every forecast of a year uses earlier years only.** The regression is refitted for each year on the years before it.
-- **"Deaths and traffic, all earlier years"** pulls the deaths of a stretch toward what its traffic alone would give. A stretch with little traffic and one bad year moves less. The maps use the same pull, so that one crash on a quiet stretch does not lead the list.
+- **Crash history ends before the year being scored.** For example, the 2019 lists can draw on 2017 and 2018. From 2020 onward the three-year lists have three full years. We refit the regression on earlier years each time. Only the upper bound uses that year's deaths to rank stretches.
+- **Traffic estimates can stand in for another year.** We use the previous year's traffic for the traffic-only list and to break ties. The 2017 and 2021 files had different layouts, so we used 2018 for 2017 and 2020 for 2021. The first regression training row for each stretch therefore pairs 2017 crash history with 2018 traffic to explain 2018 deaths.
+- **The three-year rate rankings** divide the average annual count of deaths or crashes by the previous year's vehicle-kilometers. Traffic in the year being scored enters the evaluation, with the same substitutions above.
+- **“Deaths and traffic, all earlier years”** adjusts each stretch’s death rate toward the overall rate. This adjustment is stronger where traffic is low. The BR-116 rate map uses the same method with the average for that highway.
 
 ## Limits
 
 - **The traffic is a model.** DNIT's note for 2024 says it rests on 750 reference points, 389 of them from its own counters. It marks segments near large cities as less reliable, and this study uses them anyway.
 - **About a quarter of the deaths are left out**, 22% to 25% in each year. They happened on stretches without a traffic figure for every year. On BR-116 that is 728 deaths next to the 2,872 counted. Where two highways share the same road, the police may record the crash under the other number.
-- **The traffic files of 2017 and 2021 have another layout.** Those years use the files of 2018 and 2020.
 - **One crash can lead a list.** Minas Gerais km 280 to 290 of BR-116 is first by rate, and one crash in 2024 had 37 of its 42 deaths. The pull reduces this and does not remove it.
 - **Deaths are those the police recorded.** A death in hospital days later may be missing.
 - **The kilometer of a crash is the one the police wrote.** Kilometer marks change when a road is rebuilt.
 - **No fix was tested.** This ranks stretches and does not say why a stretch is dangerous.
-- **The choices came before the forecasts.** The 10 km and the tenth come from the first check. The regression inputs were chosen before its first run and not changed after.
+- **The original comparison used 10 km stretches and the highest tenth.** We kept those choices and the same regression inputs throughout the main analysis.
 
 ## What would change this
 
@@ -109,13 +112,16 @@ So the first check was right about counts and wrong as a guide to risk. Crashes 
 Python 3.10 or newer. `road_traffic.py` needs `openpyxl` to read the DNIT files. `road_map.py` needs nothing else.
 
 ```sh
-python road_traffic.py > road-traffic.out
-python road_traffic.py 5 > road-traffic-5.out
-python road_traffic.py 20 > road-traffic-20.out
-python road_map.py br-116.svg > road-map.out
+mkdir -p data
+python road_traffic.py > data/road-traffic.out
+python road_traffic.py 5 > data/road-traffic-5.out
+python road_traffic.py 20 > data/road-traffic-20.out
+python road_map.py data/br-116.svg > data/road-map.out
 ```
 
-The first command downloads 9 crash files and 7 traffic files, about 50 MB, into `data/`. The second downloads DNIT's 2024 traffic layer, 180 MB, for the outline of the road. The files were read on 29 December 2026 and the sources revise them, so a later run can differ.
+The first command downloads 9 crash files and 7 traffic files, about 50 MB, into `data/`. The map command downloads DNIT's 2024 traffic layer (180 MB) and the IBGE state boundaries. The files were read on 29 December 2026 and the sources revise them, so a later run can differ.
+
+Compare the files in `data/` with the committed outputs in this folder. If a download times out, rerun the command to reuse completed downloads. You can also place the original [DNIT files](https://servicos.dnit.gov.br/dadospnct#downloads) in `data/` as `vmda-YYYY.xlsx` for 2018, 2019, 2020 and 2022–2025, and `vmda-vgeo-2024.zip` for the map. If you replace an input after a successful run, remove the generated `data/road-traffic.json` before rebuilding.
 
 ## Sources
 
