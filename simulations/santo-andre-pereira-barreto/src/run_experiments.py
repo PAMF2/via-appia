@@ -74,6 +74,7 @@ class ExperimentSpec:
     tsp_enabled: bool = False
     stagger_fraction: float = 0.0
     demand_scale: float = 1.0
+    offsets_s: dict[str, float] | None = None
 
 
 EXPERIMENTS: list[ExperimentSpec] = [
@@ -351,6 +352,7 @@ def run_single(spec: ExperimentSpec, seed: int, topo: dict, gtfs: dict, port: in
         main_delta_s=spec.main_delta_s,
         green_wave_speed_kmh=spec.green_wave_speed_kmh,
         wave_direction=spec.wave_direction,
+        offsets_s=spec.offsets_s,
     )
 
     sumo_cmd = [

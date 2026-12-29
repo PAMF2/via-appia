@@ -24,6 +24,7 @@ import math
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import pytest
 import traci
 
 from src.demand import MEASURE_START_S, generate_routes_file
@@ -358,3 +359,29 @@ def test_experiment_results_contract_seeds_safety_and_transparency():
         if row["exp_id"] in normal_ids:
             assert int(row["teleports"]) == 0, f"Teleport in normal run {row['exp_id']} seed={row['seed']}: {row['teleports']}"
             assert int(row["collisions"]) == 0, f"Collision in normal run {row['exp_id']} seed={row['seed']}: {row['collisions']}"
+
+
+def test_explicit_offsets_reach_sumo_program_and_leave_phases_unchanged(tmp_path):
+    """Explicit offsets must change only the offset attribute, and must name every active signal."""
+    topo = json.loads(TOPO_FILE.read_text(encoding="utf-8"))
+    ids = [t["tls_id"] for t in topo["corridor_tls"] if t["is_active_signal"]]
+    offsets = {tid: float(10 * (i + 1)) for i, tid in enumerate(ids)}
+    base, custom = tmp_path / "base.xml", tmp_path / "custom.xml"
+    build_tls_additional_file(topo, base, "p")
+    build_tls_additional_file(topo, custom, "p", offsets_s=offsets)
+
+    def read(path: Path) -> dict:
+        return {
+            tl.attrib["id"]: (float(tl.attrib["offset"]), [dict(p.attrib) for p in tl])
+            for tl in ET.parse(path).getroot()
+        }
+
+    before, after = read(base), read(custom)
+    for tid, (_, phases) in after.items():
+        assert after[tid][0] == offsets.get(tid, 0.0)
+        assert phases == before[tid][1]
+
+    with pytest.raises(ValueError):
+        build_tls_additional_file(topo, custom, "p", offsets_s={ids[0]: 5.0})
+    with pytest.raises(ValueError):
+        build_tls_additional_file(topo, custom, "p", offsets_s=offsets, green_wave_speed_kmh=40.0)

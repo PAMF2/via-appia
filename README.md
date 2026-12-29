@@ -12,7 +12,9 @@ Via Appia is an open [Tokens4Humanity](https://tokens4humanity.com/) research pr
 
 In [the first community experiment](https://github.com/orgs/Tokens4Humanity/discussions/2#discussioncomment-20773717), [@patrickpassosb](https://github.com/patrickpassosb) modeled 2.4 km of Avenida Pereira Barreto and the ABD bus corridor. He compared different ways to handle the same 2,273 morning trips.
 
-Across 20 runs per scenario, giving the avenue more green time made the longest side-street queue about **7% longer**. Coordinating the lights instead cut total time lost by **27%** and shortened that queue by **7%**. People on foot waited about **one second longer** on average.
+Across 20 runs per scenario, giving the avenue more green time made the longest side-street queue about **7% longer**. Coordinating the lights instead cut total time lost by **27%**. People on foot waited about **one second longer** on average. These figures compare each plan with one where all nine signals start together.
+
+A [follow-up test](simulations/santo-andre-pereira-barreto/README.md#does-the-result-depend-on-the-starting-offsets) tried 40 random signal offsets. Coordination cut time lost against every one of them, by **7% to 39%**. The side-street queue was **7%** shorter than when all signals start together, but not shorter than the random average.
 
 These are simulation results. The road layout and bus schedules come from public records. The starting signal timings and the numbers of cars and pedestrians are assumptions. We need observations from the street to learn how much time people could actually save.
 

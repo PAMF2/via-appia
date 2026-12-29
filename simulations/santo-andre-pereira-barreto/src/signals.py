@@ -467,6 +467,7 @@ def build_tls_additional_file(
     main_delta_s: float = 0.0,
     green_wave_speed_kmh: float | None = None,
     wave_direction: str = "NB",
+    offsets_s: dict[str, float] | None = None,
 ) -> dict[str, dict]:
     """
     Write a SUMO <additional> XML file defining clean 150.0s conflict-free, CONTRAN + ITE-cleared
@@ -476,11 +477,20 @@ def build_tls_additional_file(
       In SUMO, `<tlLogic offset="X">` starts Phase 0 at `t ≡ +X (mod cycle_s)`.
       So for NB traffic entering at S09 (cum_dist=max_d) and traveling north to S01 (cum_dist=0),
       `prog_dist = max_d - cum_dist` and `offset_s = +(prog_dist / v_ms) % cycle_s`.
+
+    `offsets_s` (TLS id -> seconds) sets explicit offsets instead of a computed wave. It must name
+    every active signal exactly once.
     """
     root = ET.Element("additional")
     tls_meta: dict[str, dict] = {}
     active_tls = [t for t in topo["corridor_tls"] if t.get("is_active_signal", True)]
     max_active_dist = max((t["cum_dist_m"] for t in active_tls), default=0.0)
+
+    if offsets_s is not None:
+        if green_wave_speed_kmh:
+            raise ValueError("Pass either offsets_s or green_wave_speed_kmh, not both")
+        if set(offsets_s) != {t["tls_id"] for t in active_tls}:
+            raise ValueError("offsets_s must name every active signal exactly once")
 
     # First build all phases so we know each signal's exact Stage 0 arterial green duration
     phases_by_tid: dict[str, list[dict]] = {}
@@ -505,7 +515,9 @@ def build_tls_additional_file(
         main_phase_indices = [i for i, p in enumerate(phases) if p["kind"] == "main"]
         cross_phase_indices = [i for i, p in enumerate(phases) if p["kind"] == "cross"]
 
-        if not is_active or not green_wave_speed_kmh or green_wave_speed_kmh <= 0:
+        if is_active and offsets_s is not None:
+            offset_s = round(offsets_s[tid] % CYCLE_S, 1)
+        elif not is_active or not green_wave_speed_kmh or green_wave_speed_kmh <= 0:
             offset_s = 0.0
         elif wave_direction == "BOTH":
             offset_s = bidir_offsets.get(tid, 0.0)
