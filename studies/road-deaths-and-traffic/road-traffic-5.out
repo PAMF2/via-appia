@@ -1,0 +1,48 @@
+crashes read: 631306 | left out for no highway or kilometer: 1407
+DNIT segments used: 31058 | planned segments left out, by year: {'2018': 1347, '2019': 1340, '2020': 1392, '2022': 1412, '2023': 1434, '2024': 1794, '2025': 1789}
+stretches with a crash in any year: 12860
+stretches with traffic for every year: 10639 | covered in 2024 by more than 6 km, left out: 85
+  2017: 6245 deaths, 4880 (78%) on those stretches, 103 billion vehicle-km, 4.76 deaths per 100 million vehicle-km
+  2018: 5273 deaths, 4167 (79%) on those stretches, 103 billion vehicle-km, 4.06 deaths per 100 million vehicle-km
+  2019: 5338 deaths, 4178 (78%) on those stretches, 109 billion vehicle-km, 3.84 deaths per 100 million vehicle-km
+  2020: 5287 deaths, 4291 (81%) on those stretches, 97 billion vehicle-km, 4.40 deaths per 100 million vehicle-km
+  2021: 5393 deaths, 4284 (79%) on those stretches, 97 billion vehicle-km, 4.40 deaths per 100 million vehicle-km
+  2022: 5437 deaths, 4266 (78%) on those stretches, 108 billion vehicle-km, 3.96 deaths per 100 million vehicle-km
+  2023: 5624 deaths, 4410 (78%) on those stretches, 113 billion vehicle-km, 3.89 deaths per 100 million vehicle-km
+  2024: 6160 deaths, 4862 (79%) on those stretches, 118 billion vehicle-km, 4.13 deaths per 100 million vehicle-km
+  2025: 6043 deaths, 4791 (79%) on those stretches, 120 billion vehicle-km, 4.00 deaths per 100 million vehicle-km
+
+1. Deaths per 100 million vehicle-km, 2022 to 2025, by the traffic of the stretch
+  fifth 1: 374 to 2,062 vehicles a day; 1435 deaths (8%); 5.64 per 100 million vehicle-km
+  fifth 2: 2,062 to 2,984 vehicles a day; 2132 deaths (12%); 5.33 per 100 million vehicle-km
+  fifth 3: 2,985 to 4,458 vehicles a day; 3061 deaths (17%); 5.53 per 100 million vehicle-km
+  fifth 4: 4,458 to 7,536 vehicles a day; 4143 deaths (23%); 4.98 per 100 million vehicle-km
+  fifth 5: 7,537 to 96,974 vehicles a day; 7558 deaths (41%); 2.97 per 100 million vehicle-km
+  mostly dual carriageway: 1157 stretches, 4422 deaths, 2.46 per 100 million vehicle-km
+  mostly single carriageway: 9482 stretches, 13907 deaths, 5.00 per 100 million vehicle-km
+
+2. Which list of the 1064 worst stretches (10%) holds most of the next year's deaths
+                                                            2019  2020  2021  2022  2023  2024  2025  mean
+  deaths, last year                                         26.7  27.0  26.3  26.0  25.0  24.4  24.0   25.6
+  crashes, last year                                        32.5  31.1  32.4  30.3  31.8  29.0  30.0   31.0
+  deaths, last 3 years                                      27.9  30.6  29.0  28.5  29.8  27.8  28.7   28.9
+  crashes, last 3 years                                     33.2  31.2  33.0  30.6  32.2  29.9  29.8   31.4
+  traffic alone                                             27.4  26.7  28.4  25.4  26.6  25.3  26.2   26.6
+  deaths and traffic, all earlier years                     30.3  31.5  31.6  31.0  31.2  29.9  30.3   30.8
+  regression on traffic, crashes, deaths, injuries, lanes   33.5  32.7  33.5  31.5  32.6  30.6  30.9   32.2
+  the year itself (upper limit)                             65.3  65.0  63.3  63.7  62.9  62.5  62.8   63.7
+  the regression, last fit (constant, log traffic, log crashes, log deaths, log serious injuries, dual): [-1.38, 0.181, 0.482, 0.399, 0.105, -0.344]
+  pull toward the traffic figure, as a count of deaths: 1.28 to 1.92
+  how far the forecast is from the deaths that came (Poisson deviance per stretch, lower is better):
+    every stretch the same                                  1.305
+    traffic alone                                           1.185
+    deaths and traffic, all earlier years                   1.061
+    regression on traffic, crashes, deaths, injuries, lanes 1.017
+
+3. The same question for the death rate: which list holds the stretches with most deaths per vehicle-km next year
+  next year's deaths per vehicle-km on the listed stretches, as a multiple of all stretches together
+  deaths per vehicle-km, last year                          2.09  2.20  2.23  2.29  2.28  2.04  2.22   2.19
+  deaths per vehicle-km, last 3 years                       2.35  2.68  2.60  2.50  2.66  2.37  2.69   2.55
+  crashes per vehicle-km, last 3 years                      1.83  2.08  2.05  1.96  2.04  1.83  1.96   1.97
+  deaths and traffic, all earlier years                     2.11  2.41  2.31  2.25  2.40  2.28  2.46   2.32
+  regression, divided by traffic                            2.33  2.74  2.81  2.84  2.95  2.45  2.99   2.73

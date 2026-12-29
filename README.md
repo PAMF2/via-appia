@@ -20,6 +20,10 @@ These are simulation results. The road layout and bus schedules come from public
 
 [Read the study](simulations/santo-andre-pereira-barreto/README.md) · [Explore the simulation](https://patrickpassosb.github.io/santo-andre-traffic/web/?lang=en) · [Inspect the runs](simulations/santo-andre-pereira-barreto/results/runs.csv)
 
+## Where most people die for the traffic a road carries
+
+A [study of Brazil's federal highways](studies/road-deaths-and-traffic/README.md) joins nine years of crash records with traffic estimates. On BR-116, the stretches with most deaths and the stretches with most deaths for each vehicle are mostly in different states.
+
 ## Try it in your city
 
 1. **Pick one corridor.** Find a public traffic count, a signal plan or a bus timetable. Document the location, date, time window and source.
