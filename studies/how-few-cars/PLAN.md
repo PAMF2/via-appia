@@ -87,3 +87,9 @@ We now fit one number and test it on data nobody here has looked at.
 - **New data:** Minneapolis-Saint Paul in every period (another country, another agency, another kind of measurement); England in June 2019, October 2019, July 2020, September 2020, May 2021 and October 2021.
   June and October 2019 are placebos: traffic should be nearly the same, so they show how much delay moves for other reasons.
 - **It passes** if, over all new city-periods outside the placebos, the median error is smaller than for both simple rules, the pooled remaining delay is within 0.15, and errors are not on one side in more than three quarters of cases.
+
+## Third test: city streets in Berlin, written before computing anything from its files
+
+Berlin publishes hourly counts and speeds for about 250 points on streets and city motorways, 2015 to 2024. We had read the first four lines of one file.
+The power law fitted on English motorways, (traffic ratio)^8.5, is applied unchanged to rush hours (07:00 to 10:00, 15:00 to 19:00), Tuesdays to Thursdays, in 13 later months against March 2019.
+Single points cannot show a queue, so delay is per kilometer at the point. Hourly averages hide short jams. If streets follow another curve, motorway numbers must not be used for streets.
