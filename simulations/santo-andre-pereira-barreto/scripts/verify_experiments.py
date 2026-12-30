@@ -108,7 +108,7 @@ def main() -> int:
             if secret_pat.search(txt):
                 fail(f"Potential secret token pattern found in {path.relative_to(ROOT)}")
 
-    print("VERIFY PASS: All data, 180 committed SUMO v0.5 runs (20 seeds 42..61 × 9 experiments, 0 teleports & 0 collisions in 140/140 normal runs with --collision.check-junctions true & ITE red clearance), web screenshots, docs, and secret scans passed.")
+    print("VERIFY PASS: All data, 180 committed SUMO v0.6 runs (20 seeds 42..61 × 9 experiments, 0 teleports & 0 collisions in 140/140 normal runs with --collision.check-junctions true & ITE red clearance), web screenshots, docs, and secret scans passed.")
     for eid in expected:
         e = by_id[eid]
         print(

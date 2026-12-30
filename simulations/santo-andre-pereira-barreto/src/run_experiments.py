@@ -785,6 +785,7 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
         c
         for c in (
             _paired_contrast("EXP-02", "EXP-00", "NB Green Wave Alone vs Hypothetical Ref"),
+            _paired_contrast("EXP-01", "EXP-02", "Stealing Green vs NB Green Wave Alone"),
             _paired_contrast("EXP-05", "EXP-00", "Peak-Out Stagger Alone vs Hypothetical Ref"),
             _paired_contrast("EXP-02", "EXP-05", "NB Green Wave Alone vs Peak-Out Stagger Alone"),
             _paired_contrast("EXP-04", "EXP-02", "Incremental ABD-TSP on top of NB Green Wave"),
@@ -795,11 +796,11 @@ def aggregate_summary(all_runs: list[dict], topo: dict, gtfs: dict) -> dict:
     ]
 
     return {
-        "version": "0.5-ite-clearance-20seeds",
+        "version": "0.6-two-way-busway-20seeds",
         "corridor": "Av. Pereira Barreto & Corredor ABD (Av. Ramiro Colleoni to Av. Lauro Gomes), Santo André, SP",
         "esic_protocol": {"number": "12001820269", "filed": "2026-12-26", "deadline": "2027-01-26"},
         "epistemic_notes": {
-            "road_network": "Observed geometry (OpenStreetMap Overpass -> SUMO netconvert); signal phases/splits are hypothetical 150s CONTRAN + standard ITE (W+L)/v red-clearance designs pending real DET timing sheets. OSM maps the central Corredor ABD busway one-way NB north of S08, so SB trunk buses run in mixed car lanes.",
+            "road_network": "Observed geometry (OpenStreetMap Overpass -> SUMO netconvert); signal phases/splits are hypothetical 150s CONTRAN + standard ITE (W+L)/v red-clearance designs pending real DET timing sheets. The central Corredor ABD busway is modeled with one bus-only lane each way, inferred from OSM lane counts and bus routes; up to v0.5 the SUMO import read it as one-way NB north of S08 and SB trunk buses ran in the car lanes (results/v0.5/).",
             "bus_schedules": "Observed schedules & station coordinates (ARTESP GTFS 2026-12-03, strictly filtered to 6 routes on Av. Pereira Barreto / Corredor ABD); propulsion mix (trolleybus vs articulated BRT) is ASSUMPTION.",
             "car_and_ped_volumes": "UNCALIBRATED ASSUMPTION (Pending DET e-SIC protocol 12001820269 for Santo André's 51 PlanMob stations & real timing sheets).",
             "trolleybus_occupancy": "ASSUMPTION — reported across 3 directional tiers: low (40 NB / 25 SB), mid primary (70 NB / 40 SB), high (110 NB / 60 SB), alongside unweighted vehicle-hours by mode.",
@@ -871,7 +872,7 @@ def main() -> int:
 
     jobs = [(idx, spec, seed) for idx, (spec, seed) in enumerate((s, sd) for s in selected for sd in seeds)]
     workers = min(len(jobs), max(1, (os.cpu_count() or 4) - 2), 10)
-    print(f"Running {len(jobs)} SUMO v0.5 simulations (--collision.check-junctions true, 150s ITE red clearance) across {workers} workers...", flush=True)
+    print(f"Running {len(jobs)} SUMO v0.6 simulations (--collision.check-junctions true, 150s ITE red clearance) across {workers} workers...", flush=True)
 
     all_runs: list[dict] = []
     if workers <= 1:

@@ -14,7 +14,7 @@ GRAY, BLUE, ORANGE, INK, MUTED, GRID = "#9a9a9a", "#257de0", "#f47230", "#191919
 LEFT, RIGHT, WIDTH, HEIGHT = 40, 760, 800, 560
 # metric, heading, axis start, axis end, tick step, dot bin width
 PANELS = [
-    ("person_hours_lost", "Person-hours lost: the green wave beats all 40 random plans", 400, 700, 50, 10),
+    ("person_hours_lost", "Person-hours lost: the green wave beats 38 of the 40 random plans", 350, 600, 50, 4),
     ("cross_max_queue_veh", "Longest side-street queue, in vehicles: the green wave is about average", 30, 40, 2, 1 / 3),
 ]
 
