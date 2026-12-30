@@ -2,7 +2,7 @@
 
 Via Appia asks whether traffic jams can end without new roads. This study asks how much would have to change. It measures queues with road detectors in eleven metropolitan areas, and compares seven years of real changes in traffic in nine English regions.
 
-**In 2020 to 2022 it took few: half of the time lost in English motorway jams was gone when rush-hour traffic was about 5% lower (range 4% to 8%). That is one driver in 22. By 2023 the jams were back, although traffic was still about 5% lower. We do not know why.**
+**In 2020 to 2022 it took few: half of the time lost in English motorway jams was gone when rush-hour traffic was 4.6% lower (range 3.7% to 8.3%). That is one driver in 22. By 2023 the jams were back, although traffic was still about 5% lower. We do not know why.**
 
 All years together give one driver in 14 (7%, range 4% to 11%). That average hides two periods that behave differently, and from 2023 on there is no clear link. **No city can count on 5% or 7% being enough today.** Two of the three street networks we looked at suggest 13% to 29%, if the curve has the same shape there. Berlin showed no pattern.
 
@@ -69,12 +69,13 @@ The two groups of years do not agree:
 | March 2023 to March 2026, four periods | none can be fitted | 0% | 0.84 (11 cases) |
 | All eleven | 7.0% (3.9 to 11.4) | 59% | 0.81 (18 cases) |
 
-- **The rule** is that delay left = (traffic ratio) to a power, fitted by the smallest error in hours. Other ways to fit give 4.6% to 5.8% for the first group and 7.0% to 9.4% for all.
+- **The rule** is that delay left = (traffic ratio) to a power, fitted by the smallest error in hours. Other ways to fit give 4.1% to 6.6% for the first group and 4.7% to 9.4% for all.
 - **We chose the all-years fit for the slider after seeing the results,** because it is the more cautious one. The ranges come from drawing periods and regions again. They do not cover the difference between the two groups.
 - **Leaving out any one region or period** moves the all-years number between 5.8% and 7.8%. Calling a road jammed at 60% or 80% of free speed instead of 70% gives 6.7% and 7.2%.
+- **The medians rest on few cases.** Adding up all the hours instead, 62% of the delay was left after cuts of 3% to 6% up to 2022, and 96% from 2023. The gap is smaller but still there.
 - **We do not know why the later years differ.** Roadworks, other habits and other traffic mixes are guesses we did not test.
 
-The shaded range on the page is what really happened: 8 of 10 real cases with a similar cut. For a cut of 7% it runs from 24% to 123% of the delay. When each period was left out while drawing it, 66 of 90 results fell inside.
+The shaded range on the page is what really happened: 8 of 10 real cases with a similar cut. For a cut of 7% it runs from 24% to 123% of the delay. It is smoothed over nearby cuts, and it includes 13 results from 2019. When each period was left out while drawing it, 66 of 90 results fell inside.
 
 ### City streets
 
@@ -114,10 +115,10 @@ In what we read, only the charge moved more than 7% of cars, kept them moved and
 
 ## Tests, including the ones that failed
 
-The [plan](PLAN.md) was committed before any jam was measured, and each prediction file was committed before the delays it predicts.
+The [plan](PLAN.md) was committed before any jam was measured, and each prediction file was committed before the delays it predicts, except Berlin. `PLAN.md` records two more slips.
 
 1. **Plain arithmetic failed.** A queue is a leftover, so arithmetic says a cut of 2% to 4% halves it. Real jams shrank much less. Over 79 city-periods the median error was 0.54 of the delay. Saying "nothing changes" had 0.33.
-2. **One correction, then new data.** Roads behaved as if about a third of the cut counted (0.35). The unseen English periods passed, narrowly: 36 city-periods from 2020 and 2021. The median error was 0.17, against 0.67 for "same percentage" and 0.81 for "nothing changes". Pooled, 30% of the delay was left and the rule said 39%. It was too high in 26 of 36 cases (72%; the limit was 75%). Two things weaken this. A plain power law had the same median error (0.17), though it was too high in 78% of cases, so the curves of single cities add little. The uncorrected arithmetic, which had failed before, had a lower median error here (0.11), though its pooled answer was worse (12%). In the two placebo periods of 2019 "nothing changes" was the better guess. None of these periods is later than 2021, so this pass says nothing about today. The other half of this test, Minnesota, is still being downloaded.
+2. **One correction, then new data.** Roads behaved as if about a third of the cut counted (0.35). The unseen English periods passed, narrowly: 36 city-periods from 2020 and 2021. The median error was 0.17, against 0.67 for "same percentage" and 0.81 for "nothing changes". Pooled, 30% of the delay was left and the rule said 39%. It was too high in 26 of 36 cases (72%; the limit was 75%). Two things weaken this. A plain power law had the same median error (0.17), though it was too high in 78% of cases, so the curves of single cities add little. The uncorrected arithmetic, which had failed before, had a lower median error here (0.11), though its pooled answer was worse (12%). In the two placebo periods of 2019 "nothing changes" was the better guess. None of these periods is later than 2021, so this pass says nothing about today. Minnesota agreed in direction: with 18% less traffic in October 2020 and 19% less in March 2021, 10% and 6% of the delay was left. The rule said 16% both times. We are still collecting its later years.
 3. **Berlin streets failed**, as above. The prediction and the result were first committed in one file, one commit after the plan. The rule was frozen before.
 4. **Montevideo streets responded less than the motorway rule says**, as expected: 25% of the delay left where the rule says about 7%.
 

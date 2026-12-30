@@ -123,7 +123,7 @@ def predict():
                          predicted_by_rush=round(by_rush(b, l, sites, km, free), 4)))
         print(*rows[-1].values())
     with open("predictions.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, rows[0])
+        w = csv.DictWriter(f, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
@@ -141,7 +141,7 @@ def check():
         rows.append(dict(r, hours_before=round(before), hours_after=round(after), measured_left=round(after / before, 4)))
         print(*rows[-1].values())
     with open("life.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, rows[0])
+        w = csv.DictWriter(f, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     verdict(rows)
@@ -167,7 +167,7 @@ def predict2():
                          predicted_power=round((1 + change) ** POWER, 4)))
         print(*rows[-1].values())
     with open("predictions2.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, rows[0])
+        w = csv.DictWriter(f, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
@@ -183,7 +183,7 @@ def check2():
             rows.append(dict(r, hours_before=round(before), hours_after=round(after), measured_left=round(after / before, 4)))
             print(*rows[-1].values())
     with open("life2.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, rows[0])
+        w = csv.DictWriter(f, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     print("placebo periods")

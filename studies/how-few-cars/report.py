@@ -83,11 +83,11 @@ def main():
         moves.append([name] + [round(sum(jam.shift_left(q, city["flow"], DAMPING * 0.10, m) for q in big) / before, 2) for m in (15, 30, 60, 90, 120)]
                      + [round(sum(np.interp(DAMPING * 0.10, jam.CUTS, q["curve"]) for q in big) / before, 2)])
     with open("cities.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, rows[0])
+        w = csv.DictWriter(f, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     with open("shifts.csv", "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["city", "left_15min", "left_30min", "left_60min", "left_90min", "left_120min", "left_if_not_by_car"])
         w.writerows(moves)
     for m in moves:

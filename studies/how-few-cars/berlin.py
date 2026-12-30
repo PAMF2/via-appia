@@ -72,7 +72,7 @@ def check():
                          jammed_before=round(st.mean(x[2] for x in a), 4), jammed_after=round(st.mean(x[2] for x in b), 4)))
         print(*rows[-1].values())
     with open("berlin.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, rows[0])
+        w = csv.DictWriter(f, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 

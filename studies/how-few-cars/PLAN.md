@@ -107,7 +107,7 @@ We would be wrong if delay fell as the motorway law says. Two days are few, and 
 We saw only the pooled fit move (half the delay at 6.1% instead of 7.0%), not the Minnesota values. The files were restored and the script now leaves Minnesota out.
 The predictions for Minnesota use the constants frozen above (0.35 and 8.5), so the slip cannot change them.
 
-## Change after an independent review
+## Change after a second check
 
 The first headline pooled all years into one driver in 14. That hid that the link disappears from 2023 on. Both groups are now reported apart, and the page shows the spread of real cases instead of the uncertainty of the fit.
 

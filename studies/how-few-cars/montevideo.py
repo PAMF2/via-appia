@@ -93,7 +93,7 @@ def check():
             rows.append(dict(week=label, limit=limit) | compare(flow, speed, free, pairs, limit))
             print(*rows[-1].values())
     with open("montevideo.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, rows[0])
+        w = csv.DictWriter(f, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 

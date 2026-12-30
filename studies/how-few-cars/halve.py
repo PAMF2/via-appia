@@ -73,7 +73,7 @@ def main():
     rng = np.random.default_rng(7)
     data = rows(PANDEMIC + LATER + life.PLACEBO + ("2019-05 break", "2019-08"))
     with open("points.csv", "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["city", "period", "traffic_change", "hours_before", "hours_after", "delay_left"])
         for r in data:
             w.writerow([r["city"], r["period"], round(r["change"], 4), round(r["before"]), round(r["after"]), round(r["after"] / r["before"], 4)])
@@ -90,7 +90,7 @@ def main():
         out[-1] |= dict(low=round(float(np.percentile(boot, 2.5)), 3), high=round(float(np.percentile(boot, 97.5)), 3))
         print(*out[-1].values())
     with open("halve.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, out[0])
+        w = csv.DictWriter(f, out[0], lineterminator="\n")
         w.writeheader()
         w.writerows(out)
     facts = {}

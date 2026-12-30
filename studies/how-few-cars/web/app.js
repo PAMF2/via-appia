@@ -116,7 +116,7 @@ function show() {
   $("cutout").textContent = pct(cut);
   drawQueue(now, was, scaled(city, day, low), scaled(city, day, high));
   $("k1").textContent = pct(total(now) / base);
-  $("k1s").textContent = cut ? `of the jam delay is left by our rule. Real cases: ${Math.round(100 * low)} to ${pct(high)}` : "of the jam delay is left";
+  $("k1s").textContent = cut ? `of the jam delay is left by our rule. Real cases in England: ${Math.round(100 * low)} to ${pct(high)}` : "of the jam delay is left";
   $("k2").textContent = cut ? `1 in ${Math.round(1 / cut)}` : "none";
   $("k2s").textContent = "rush-hour drivers goes at another time, or not by car";
   $("k3").textContent = `${round2(base - total(now))} h`;

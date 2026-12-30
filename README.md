@@ -30,7 +30,7 @@ A [study of Brazil's federal highways](studies/road-deaths-and-traffic/README.md
 
 [![A slider moves 7% of rush-hour trips. The page draws the measured queue west of London, the rule's estimate and the wide range of what really happened](studies/how-few-cars/figures/page.png)](studies/how-few-cars/README.md)
 
-A [study of road detectors](studies/how-few-cars/README.md) asks how much would have to change. In nine English regions, half of the time lost in motorway jams was gone in 2020 to 2022 when rush-hour traffic was about **5% lower**, one driver in 22. By 2023 the jams were back, although traffic was still about 5% lower. We do not know why, so no city can count on that number today. The page shows measured queues in eleven metropolitan areas.
+A [study of road detectors](studies/how-few-cars/README.md) asks how much would have to change. In nine English regions, half of the time lost in motorway jams was gone in 2020 to 2022 when rush-hour traffic was **4.6% lower**, one driver in 22. By 2023 the jams were back, although traffic was still about 5% lower. We do not know why, so no city can count on that number today. The page shows measured queues in eleven metropolitan areas.
 
 ## Can closing a road help?
 
