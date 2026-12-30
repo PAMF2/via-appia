@@ -1,4 +1,8 @@
 """Offline tests: python -m unittest"""
+import json
+import os
+import shutil
+import subprocess
 import unittest
 
 import numpy as np
@@ -74,6 +78,21 @@ class Queues(unittest.TestCase):
         city = dict(sites=[dict(road="M", side="A", pos=float(p), sign=1) for p in range(4)],
                     flow=np.full((4, 2, 96), 3000.0), speed=np.full((4, 2, 96), 105.0))
         self.assertEqual(jam.queues(city), [])
+
+    def test_page_uses_the_same_steps(self):
+        """The slider's function in web/app.js must agree with cut_curve. Needs node; skipped without it."""
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+        here = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(here, "web", "app.js")) as f:
+            source = f.read()
+        step = source[source.index("function left("):source.index("function profile(")]
+        served, queue = [4000.0] * 6, [50.0, 200.0, 260.0, 180.0, 40.0, 0.0]
+        code = f"const DT = 0.25;{step}console.log(JSON.stringify([0, 0.03, 0.1].map((c) => left({served}, {queue}, c).reduce((a, b) => a + b, 0) * DT)))"
+        page = json.loads(subprocess.run([node, "-e", code], capture_output=True, text=True, check=True).stdout)
+        ours = np.interp([0, 0.03, 0.1], jam.CUTS, jam.cut_curve(np.array(served), np.array(queue)))
+        np.testing.assert_allclose(page, ours, atol=1e-6)
 
 
 if __name__ == "__main__":

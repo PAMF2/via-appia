@@ -2,6 +2,7 @@
 const J = window.JAMS, FIT = J.fit["2020 to 2026"], DT = 0.25;
 const $ = (id) => document.getElementById(id);
 const pct = (x) => Math.round(100 * x) + "%";
+const named = (n) => (n === "London" ? "London, west" : n);
 const big = (x) => Math.round(x).toLocaleString("en-US");
 const round2 = (x) => { const s = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(x, 1))) - 1); return big(Math.round(x / s) * s); };
 
@@ -76,7 +77,7 @@ function drawLife(city) {
     svg.append(el("line", { x1: m.l, x2: w - m.r, y1: y(v), y2: y(v), stroke: v === 1 ? "var(--muted)" : "var(--line)", "stroke-dasharray": v === 1 ? "4 4" : "none" }));
     svg.append(el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12 }, pct(v)));
   }
-  svg.append(el("text", { x: 0, y: 12, "font-size": 12.5 }, "Jam delay compared with March 2019"));
+  svg.append(el("text", { x: 0, y: 12, "font-size": 12.5 }, "Jam delay left, as a share of before"));
   for (const v of [-0.4, -0.3, -0.2, -0.1, 0, 0.1])
     svg.append(el("text", { x: x(v), y: h - 24, "text-anchor": v === hi ? "end" : "middle", "font-size": 12 }, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.round(Math.abs(v) * 100) + "%"));
   svg.append(el("text", { x: w - m.r, y: h - 6, "text-anchor": "end", "font-size": 12.5 }, "Change in rush-hour traffic"));
@@ -94,7 +95,7 @@ function drawLife(city) {
   for (const [label, change, delay, anchor] of STREETS) {
     const cx = x(change), cy = y(delay), r = 6.5;
     svg.append(el("path", { d: `M${cx},${cy - r}L${cx + r},${cy}L${cx},${cy + r}L${cx - r},${cy}Z`, fill: "var(--street)", stroke: "var(--paper)", "stroke-width": 1.5 }));
-    svg.append(el("text", { x: cx - 11, y: cy + 4, "text-anchor": anchor, "font-size": 12, "font-weight": 600, style: "fill:var(--ink)" }, label));
+    svg.append(el("text", { x: cx - 11, y: cy + 4, "text-anchor": anchor, "font-size": 12, "font-weight": 600, style: "fill:var(--ink)" }, w < 500 ? label.replace("morning", "a.m.").replace("Stockholm, evening", "p.m.") : label));
   }
 }
 
@@ -120,19 +121,19 @@ function words() {
     `half of the time lost in jams was gone. Losing nine tenths of it took about ${FIT.ninety[0]}% (${FIT.ninety[1]} to ${FIT.ninety[2]}%). City streets need more: 13 to 29% for half, from two cities.`;
   const m21 = at("2021-03"), o21 = at("2021-10"), m22 = at("2022-03"), m26 = at("2026-03"), pc = (x) => Math.abs(100 * x).toFixed(0) + "%";
   $("lasted").textContent = `The gain did not last. In March 2021 rush traffic was ${pc(m21[1])} lower and ${pct(m21[2])} of the delay was left. By October 2021 traffic was ${pc(o21[1])} lower and ${pct(o21[2])} was left. ` +
-    `In March 2026 traffic was ${pc(m26[1])} lower and the jams were back to ${pct(m26[2])}. Drivers came back, and so did the queues.`;
+    `In March 2026 traffic was ${pc(m26[1])} lower and the delay was back to ${pct(m26[2])}. Whatever moves the drivers has to keep working.`;
 }
 
 function shifts() {
   const name = $("city").value, s = J.cities[name].shifts, rows = [["30 minutes", s[1]], ["60 minutes", s[2]], ["90 minutes", s[3]], ["not by car", s[5]]];
-  $("shifttext").textContent = `Suppose one driver in ten in ${name} moves away from the middle of the rush. Half an hour helps a little. An hour helps more, because the jams are long. This is the delay left:`;
+  $("shifttext").textContent = `Suppose one driver in ten in ${named(name)} moves away from the middle of the rush. Half an hour helps a little. An hour helps more, because the jams are long. This is the delay left:`;
   $("shift").innerHTML = rows.map(([k, v]) => `<div class="bar"><span>${k}</span><div><i style="width:${Math.min(100, 100 * v)}%"></i></div><b>${pct(v)}</b></div>`).join("");
 }
 
 function cityTable() {
   const now = $("city").value, one = (x) => x.toFixed(1);
   $("cities").innerHTML = `<thead><tr><th>City</th><th class="n">Hours lost a day</th><th class="n wide">Minutes lost per driver</th><th class="n">The queue itself</th><th class="n">95% range</th></tr></thead><tbody>` +
-    Object.entries(J.cities).map(([n, c]) => `<tr class="${n === now ? "on" : ""}"><td>${n}</td><td class="n">${round2(c.facts.delay_hours_per_day)}</td><td class="n wide">${one(c.facts.minutes_lost)}</td>` +
+    Object.entries(J.cities).map(([n, c]) => `<tr class="${n === now ? "on" : ""}"><td>${named(n)}</td><td class="n">${round2(c.facts.delay_hours_per_day)}</td><td class="n wide">${one(c.facts.minutes_lost)}</td>` +
       `<td class="n">${one(c.facts.right)}%</td><td class="n">${one(c.facts.right_low)} to ${one(c.facts.right_high)}%</td></tr>`).join("") + "</tbody>";
 }
 
@@ -148,6 +149,8 @@ const MEASURES = [
     "Gained: mostly people who did not change. Some who did had longer trips.", `Good: about 2,000 workers asked four times, and trips timed on the road. ${a("https://its.uci.edu/research_products/working-paper-using-longitudinal-methods-for-analysis-of-a-short-term-transportation-demonstration-project", "Study")}.`],
   ["Coordinate traffic lights", "Boston: 13.5% less delay at retimed junctions. São Paulo 2013: bus times 2% shorter over the day, 23% shorter outbound in the evening, 8% longer outbound in the morning.",
     "Gained: the main road. Side streets and people on foot can pay.", `Mixed. ${a("https://www.boston.gov/node/16381291", "Boston")} names no comparison group. ${a("https://www.cetsp.com.br/media/255312/nt%20230.pdf", "São Paulo")} alternated old and new plans. This project's ${a("https://github.com/Tokens4Humanity/via-appia/tree/main/simulations/santo-andre-pereira-barreto", "Santo André study")} finds 7 to 39% in simulation.`],
+  ["Lower the speed limit", "Paris ring road, 70 to 50 km/h, 2024: jams down 16% and crashes down 17%, with slightly fewer cars.",
+    "Gained: neighbors, less noise. Paid: drivers at night.", `Weak for jams: ${a("https://www.paris.fr/pages/boulevard-peripherique-une-etude-met-en-evidence-les-effets-positifs-de-ses-transformations-29772", "the city's own summary")}, one winter against the one before, no other roads compared.`],
   ["Close a road", "Do not expect it to help. In five model networks 0 to 6% of single closures helped at all, and the best saved 0.2% of travel time.",
     "Usually some trips get longer.", `A model, not a measurement: no queues, no lights, same number of trips. ${a("https://github.com/Tokens4Humanity/via-appia/tree/main/studies/closing-roads", "Study in this project")}.`],
 ];
@@ -163,7 +166,7 @@ function days() {
 }
 
 if ($("city")) {
-  $("city").innerHTML = Object.keys(J.cities).map((n) => `<option>${n}</option>`).join("");
+  $("city").innerHTML = Object.keys(J.cities).map((n) => `<option value="${n}">${named(n)}</option>`).join("");
   days(); words(); measures(); shifts(); cityTable(); show();
   $("city").addEventListener("change", () => { days(); shifts(); cityTable(); show(); });
   $("day").addEventListener("change", show);
