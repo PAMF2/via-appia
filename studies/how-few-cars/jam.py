@@ -101,9 +101,48 @@ def queues(city, limit=0.7, reach=1.0, free=None):
                     continue
                 if bad.any():
                     served[bad] = np.interp(np.nonzero(bad)[0], np.nonzero(~bad)[0], served[~bad])
-                out.append(dict(road=road, side=side, day=d, start=t0 + DAY.start, served=served, queue=q,
+                places = list(front.values())
+                head = order[max(set(places), key=places.count)]
+                out.append(dict(road=road, side=side, head=head, day=d, start=t0 + DAY.start, served=served, queue=q,
                                 sites=sorted({order[x] for x, _ in cells}),
                                 big=len(q) * DT >= MIN_HOURS and q.max() >= MIN_QUEUE))
+    return out
+
+
+def shift_left(q, flow, share, minutes):
+    """Delay left, in vehicle-hours, when `share` of the drivers in this rush travels `minutes` further from its middle.
+
+    Those before the middle of the jam go earlier, those after it go later. Outside the jam, arrivals are the measured
+    flow at the front of the queue, and the road can carry the 95th percentile of all flows measured there.
+    """
+    n, a = len(q["served"]), q["start"]
+    here = np.nan_to_num(flow[q["head"]])
+    arrive = here[q["day"]].copy()
+    room = np.maximum(arrive, np.percentile(here[:, DAY], 95))
+    arrive[a:a + n] = np.maximum(q["served"] + np.diff(q["queue"], prepend=0.0) / DT, 0)
+    room[a:a + n] = q["served"]
+    k, middle = round(minutes / 15), a + n // 2
+    near = np.arange(96)
+    near = (near >= a - 8) & (near < a + n + 8)                    # the rush: the jam and two hours on each side
+    leave = np.where(near, share * arrive, 0.0)
+    new = arrive - leave
+    for t in np.nonzero(near)[0]:
+        new[min(95, max(0, t - k if t < middle else t + k))] += leave[t]
+    left = total = 0.0
+    for x, c in zip(new[DAY], room[DAY]):
+        left = max(0.0, left + (x - c) * DT)
+        total += left * DT
+    return total
+
+
+def capacity_speed(flow, speed, free):
+    """Speed over free speed when each site carries its heaviest 2% of traffic: where the critical point lies."""
+    out = np.full(len(flow), np.nan)
+    for i, (f, v) in enumerate(zip(flow.reshape(len(flow), -1), speed.reshape(len(speed), -1))):
+        ok = np.isfinite(f) & np.isfinite(v)
+        if ok.sum() > 100 and free[i] > 0:
+            top = f[ok] >= np.percentile(f[ok], 98)
+            out[i] = np.median(v[ok][top]) / free[i]
     return out
 
 

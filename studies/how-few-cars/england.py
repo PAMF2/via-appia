@@ -61,8 +61,10 @@ def fetch(ids, first, last):
 
 def save(name, thing):
     os.makedirs(CACHE, exist_ok=True)
-    with gzip.open(os.path.join(CACHE, name + ".json.gz"), "wt") as f:
+    path = os.path.join(CACHE, name + ".json.gz")
+    with gzip.open(path + ".part", "wt") as f:
         json.dump(thing, f)
+    os.replace(path + ".part", path)
 
 
 def load(name):

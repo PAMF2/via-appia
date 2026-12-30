@@ -21,6 +21,7 @@ PLACES = "https://static.data.gov.hk/td/traffic-data-strategic-major-roads/info/
 ARCHIVE = "https://api.data.gov.hk/v1/historical-archive/"
 DAYS = ("20240312", "20240313", "20240314")
 CACHE = os.path.join(os.environ.get("HOW_FEW_CACHE", "cache"), "hongkong")
+FAST = 65          # km/h: slower roads have traffic lights and are left out
 COMPASS = {"North": (0, 1), "South": (0, -1), "East": (1, 0), "West": (-1, 0)}
 
 
@@ -114,10 +115,14 @@ def load():
                     cars[i, d, q] += c
                     density[i, d, q] += k
                     seen[i, d, q] += 1
+    for x in (cars, density, seen):                                  # three minutes of data per quarter is noisy: use 45-minute means
+        pad = np.pad(x, ((0, 0), (0, 0), (1, 1)))
+        x[:] = pad[:, :, :-2] + pad[:, :, 1:-1] + pad[:, :, 2:]
     with np.errstate(divide="ignore", invalid="ignore"):
-        flow = np.where(seen >= 3, cars / seen, np.nan)
-        speed = np.where((seen >= 3) & (density > 0), cars / density, np.nan)
-    return {"Hong Kong": dict(sites=sites, flow=flow, speed=speed, days=list(DAYS))}
+        flow = np.where(seen >= 6, cars / seen, np.nan)
+        speed = np.where((seen >= 6) & (density > 0), cars / density, np.nan)
+    fast = np.nonzero(np.nan_to_num(np.nanpercentile(speed.reshape(len(sites), -1), 85, axis=1)) >= FAST)[0]
+    return {"Hong Kong": dict(sites=[sites[i] for i in fast], flow=flow[fast], speed=speed[fast], days=list(DAYS))}
 
 
 if __name__ == "__main__":
