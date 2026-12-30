@@ -9,7 +9,9 @@
 <meta property="og:title" content="Av. Pereira Barreto &amp; Corredor ABD — Como reduzir o trânsito gastando quase R$ 0" />
 <meta property="og:description" content="Sincronizar 9 semáforos corta −25% do tempo perdido e acelera o Corredor ABD (+7,4%). Com escalonamento de ~10% dos horários + prioridade ao ônibus, chega a −52%." />
 <meta property="og:image" content="https://patrickpassosb.github.io/santo-andre-traffic/docs/figures/web-desktop.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
+  button, input, select, textarea { font-family: inherit; }
   :root {
     --bg: #f8f9fb;
     --paper: #ffffff;
@@ -26,8 +28,8 @@
     --amber: #7c4a03;
     --amber-bg: #fef7e7;
     --slate: #64748b;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, system-ui, sans-serif;
+    --mono: "Roboto Mono", ui-monospace, monospace;
   }
   *, *::before, *::after { box-sizing: border-box; }
   body {
@@ -193,7 +195,7 @@
     .hero-num { font-size: 34px; }
     .kpi-row { grid-template-columns: 1fr 1fr; gap: 8px; }
     .kpi-val { font-size: 18px; }
-    #corridorCanvas { height: 156px; }
+    #corridorCanvas { height: 185px; }
   }
 </style>
 </head>
@@ -507,8 +509,16 @@
         const g = signalIsGreen(s, simT, selectedId);
         ctx.fillStyle = "#94a3b8";
         for (let q = 0; q < (g ? qDots : Math.max(1, qDots - 2)); q++) ctx.fillRect(sx - 4, H - 10 - q * 7, 8, 4.5);
-        ctx.fillStyle = "#64748b"; ctx.font = "600 10px -apple-system, sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(sigNames[s], sx, 14);
+        ctx.fillStyle = "#64748b"; ctx.font = "600 10px Inter, sans-serif"; ctx.textAlign = "center";
+        // Keep adjacent street names and signal lights clear on narrow screens.
+        const space = W * 0.21 - 5;
+        if (ctx.measureText(sigNames[s]).width > space) {
+          const [first, ...rest] = sigNames[s].split(" ");
+          ctx.fillText(first, sx, 11, space);
+          ctx.fillText(rest.join(" "), sx, 23, space);
+        } else {
+          ctx.fillText(sigNames[s], sx, 14);
+        }
       }
 
       ctx.fillStyle = "#dff1ee"; ctx.fillRect(0, yAbd - 15, W, 30);
@@ -516,9 +526,9 @@
       ctx.beginPath(); ctx.moveTo(0, yAbd); ctx.lineTo(W, yAbd); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = "#e2e7ee"; ctx.fillRect(0, yCar - 16, W, 32);
 
-      ctx.textAlign = "left"; ctx.font = "700 9.5px ui-monospace, monospace";
-      ctx.fillStyle = "#075950"; ctx.fillText(T.lanes.abd, 8, yAbd - 19);
-      ctx.fillStyle = "#475569"; ctx.fillText(T.lanes.car, 8, yCar - 20);
+      ctx.textAlign = "left"; ctx.font = "700 9.5px Roboto Mono, monospace";
+      ctx.fillStyle = "#075950"; ctx.fillText(T.lanes.abd, 8, yAbd - 23);
+      ctx.fillStyle = "#475569"; ctx.fillText(T.lanes.car, 8, yCar - 24);
 
       for (let s = 0; s < sigXFrac.length; s++) {
         const sx = W * sigXFrac[s], g = signalIsGreen(s, simT, selectedId);
@@ -680,6 +690,8 @@
     $("btnPt").onclick = () => { lang = "pt"; render(); };
     $("btnEn").onclick = () => { lang = "en"; render(); };
     render();
+    Promise.all([document.fonts.load("600 10px Inter"), document.fonts.load("700 10px Roboto Mono")])
+      .then(drawAnim, drawAnim);
     requestAnimationFrame(loop);
   });
 })();

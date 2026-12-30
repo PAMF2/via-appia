@@ -10,6 +10,8 @@ Via Appia is an open [Tokens4Humanity](https://tokens4humanity.com/) research pr
 
 ## Nine traffic lights in Santo André, Brazil
 
+[![Santo André simulator comparing traffic signals, trolleybuses and cars](assets/santo-andre.jpg)](https://patrickpassosb.github.io/santo-andre-traffic/web/?lang=en)
+
 In [the first community experiment](https://github.com/orgs/Tokens4Humanity/discussions/2#discussioncomment-20773717), [@patrickpassosb](https://github.com/patrickpassosb) modeled 2.4 km of Avenida Pereira Barreto and the ABD bus corridor. He compared different ways to handle the same 2,273 morning trips.
 
 Across 20 runs per scenario, giving the avenue more green time made the longest side-street queue about **7% longer**. Coordinating the lights instead cut total time lost by **27%**. People on foot waited about **one second longer** on average. These figures compare each plan with one where all nine signals start together.
