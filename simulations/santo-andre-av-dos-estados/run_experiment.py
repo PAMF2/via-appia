@@ -336,8 +336,8 @@ def build_network(geom: dict, variant: str, out_dir: Path) -> Path:
             ET.SubElement(nod_root, "node", id=f"off_dst_{sid}", x=str(ox), y=str(oy), type="priority")
             ET.SubElement(edg_root, "edge", id=f"ramp_out_{sid}", **{"from": f"n{i + 1}", "to": f"off_dst_{sid}", "numLanes": "1", "speed": "13.89", "priority": "10"})
 
-    # Tamanduatei Metro bus terminal exit off seg6b (node n21, km 11.85 — exact station location!):
-    # Left (median) if median BRT (`bus_lane`), Right (curbside) for all other variants -> ZERO lane crossing!
+    # Dedicated bus terminal exit at Tamanduatei station on seg6b (node n21, 11.85 km):
+    # Exits left when using the median bus lane, or right for curbside and mixed layouts, avoiding cross-lane weaving.
     idx_seg6b = [k for k, s in enumerate(SEGMENTS) if s[0] == "seg6b"][0]
     nx6, ny6 = normal_at(idx_seg6b, at_end=True)
     jx6, jy6 = node_coords[f"n{idx_seg6b + 1}"]
