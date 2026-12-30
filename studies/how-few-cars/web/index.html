@@ -52,6 +52,7 @@
   .note { background: var(--amber-bg); border: 1px solid var(--amber-line); color: var(--amber); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; }
   .key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
   .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .warn { color: var(--warn); font-size: 14.5px; margin: 10px 0 0; }
   .scroll { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
   th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
@@ -89,6 +90,7 @@
   <div class="brand"><a href="https://github.com/Tokens4Humanity/via-appia">Via Appia</a> · How few cars?</div>
   <h1>How many drivers must move before the jam is gone?</h1>
   <p class="lead" id="answer"></p>
+  <p id="answer2"></p>
   <p class="sub">For a mayor weighing a new road against moving some trips, and for an employer or school that sets the hour people arrive. The cities below are measured on their motorways and expressways.</p>
 
   <div class="card">
@@ -97,11 +99,12 @@
       <div><label for="day">Day</label><select id="day"></select></div>
       <div class="slide">
         <div class="slide-top"><label for="cut">Share of rush-hour trips that move</label><output id="cutout" for="cut"></output></div>
-        <input type="range" id="cut" min="0" max="25" step="1" value="7" />
+        <input type="range" id="cut" min="0" max="20" step="1" value="7" />
       </div>
     </div>
     <svg id="queue" role="img" aria-labelledby="queue-t"><title id="queue-t">Cars stuck in queues by time of day</title></svg>
-    <div class="key"><span><i style="background:var(--was)"></i>measured</span><span><i style="background:var(--teal)"></i>expected with fewer cars</span><span><i style="background:var(--band);border:1px solid var(--teal)"></i>likely range</span></div>
+    <div class="key"><span><i style="background:var(--was)"></i>measured</span><span><i style="background:var(--teal)"></i>our rule, all years</span><span><i style="background:var(--band);border:1px solid var(--teal)"></i>what really happened, 8 of 10 cases</span></div>
+    <p class="warn">From 2023 to 2026 real roads did not follow this rule: traffic was a little lower and the jams stayed.</p>
     <div class="kpis" aria-live="polite">
       <div class="kpi"><b id="k1"></b><span id="k1s"></span></div>
       <div class="kpi"><b id="k2"></b><span id="k2s"></span></div>
@@ -110,7 +113,7 @@
   </div>
 
   <h2>What happened when cars really left the road</h2>
-  <p>Each dot is one English city region in one later period, compared with March 2019 at the same detectors. The pandemic took cars away without adding a lane. Diamonds are city streets: the Stockholm charge of 2006, and a holiday week in Montevideo in 2026 against the three weeks before it.</p>
+  <p>Each dot is one English city region in one later period, compared with March 2019 at the same detectors. The pandemic took cars away without adding a lane. Diamonds are city streets: the Stockholm charge of 2006, and a holiday week in Montevideo in 2026 against the three weeks before it. If the curve has the same shape there, half of the delay would take 13 to 29% fewer cars. Berlin, the third place we looked at, showed no pattern and is not drawn.</p>
   <div class="card">
     <svg id="life" role="img" aria-labelledby="life-t"><title id="life-t">Change in rush-hour traffic against jam delay left</title></svg>
     <div class="key"><span><i style="background:var(--teal);border-radius:50%"></i>2020 to 2022</span><span><i style="background:var(--warn);border-radius:50%"></i>2023 to 2026</span><span><i style="background:var(--street);transform:rotate(45deg) scale(.8)"></i>city streets</span><span><i style="background:none;border:2px solid var(--ink);border-radius:50%"></i>chosen city</span></div>
@@ -124,11 +127,11 @@
 
   <h2>City by city</h2>
   <div class="card scroll"><table id="cities"></table></div>
-  <p class="sub">"The queue itself" is the largest number of cars stuck at once, as a share of all drivers who pass while the jam lasts. If exactly those drivers chose another hour, the jam would not form. Nobody can pick them, so real plans need more.</p>
+  <p class="sub">"The queue itself" is the largest number of cars stuck at once, as a share of all drivers who pass while the jam lasts. In simple queue arithmetic, the jam would not form if exactly those drivers chose another hour. Nobody can pick them, and that arithmetic failed our first test, so read it as the size of the queue and not as a plan.</p>
 
   <h2>What to do with this</h2>
-  <p><b>A city or road agency:</b> before paying for a lane, ask which measure would move one trip in 14 on that road, then count cars and delay at the same detectors before and after. A charge has moved more than that, and kept it.</p>
-  <p><b>An employer or a school:</b> a shift of 15 minutes does little. Offer an hour, or days without the trip. One employer alone will not shorten the queue. It takes several on the same road.</p>
+  <p><b>A city or road agency:</b> as a rough first screen, ask how many trips a measure would move. One that moves 1% of cars is unlikely to show against ordinary weather and crashes. One that moves 7% may or may not end half of a jam today. We have no result for single roads, so try it, and count cars and delay at the same detectors before and after.</p>
+  <p><b>An employer or a school:</b> our arithmetic suggests that 15 minutes does little and an hour does more. One employer alone will not shorten the queue. It takes several on the same road.</p>
 
   <h2>Which measures move that many cars?</h2>
   <div class="card"><table class="stack" id="measures">
@@ -136,8 +139,8 @@
     <tbody></tbody></table></div>
 
   <h2>What this cannot tell you</h2>
-  <p>Detectors count cars, not trips or people. Weather, crashes and roadworks move the delay of a three-day sample by a third or more with no change in traffic. In 2023 and 2024 rush traffic was still about 5% below 2019, yet jams were as long as before. We do not know why. So a small cut can clear a jam, and it can also fail to. On Berlin streets the motorway rule failed, and jams there grew even in months with nearly the same traffic.</p>
-  <p class="note">Our first rule, plain arithmetic on the queues, failed its test: real jams shrank less than it said. The slider uses a rule corrected with the English dots above, so those dots are not an independent test of it.</p>
+  <p>Detectors count cars, not trips or people. Weather, crashes and roadworks move the delay of a three-day sample by a third or more with no change in traffic. On Berlin streets the motorway rule failed, and jams there grew even in months with nearly the same traffic.</p>
+  <p class="note">Our first rule, plain arithmetic on the queues, failed its test: real jams shrank less than it said. The slider uses a rule corrected with the English dots above, chosen after we had seen them, so they are not an independent test of it.</p>
 
   <footer>
     <p>Code, plan, tests and full tables: <a href="https://github.com/Tokens4Humanity/via-appia/tree/main/studies/how-few-cars">studies/how-few-cars</a>. Apache 2.0.</p>

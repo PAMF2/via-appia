@@ -1,5 +1,5 @@
 "use strict";
-const J = window.JAMS, FIT = J.fit["2020 to 2026"], DT = 0.25;
+const J = window.JAMS, FITS = J.fit, FIT = FITS["2020 to 2026"], DT = 0.25;
 const $ = (id) => document.getElementById(id);
 const pct = (x) => Math.round(100 * x) + "%";
 const named = (n) => (n === "London" ? "London, west" : n);
@@ -25,6 +25,16 @@ function profile(city, day, cut) {
   }
   return out;
 }
+/** The day drawn at a given share of its measured delay. More cars than measured are allowed, because some real days got worse. */
+function scaled(city, day, share) {
+  const goal = share * total(profile(city, day, 0));
+  let a = -0.2, b = 0.6;
+  for (let i = 0; i < 30; i++) {
+    const m = (a + b) / 2;
+    if (total(profile(city, day, m)) > goal) a = m; else b = m;
+  }
+  return profile(city, day, (a + b) / 2);
+}
 const total = (p) => p.reduce((a, b) => a + b, 0) * DT;
 
 /* small drawing helpers */
@@ -45,7 +55,7 @@ function step(top) {
 
 function drawQueue(now, was, lo, hi) {
   const svg = $("queue"), w = Math.max(300, Math.min(840, svg.parentNode.clientWidth - 36)), h = w < 500 ? 230 : 290;
-  const m = { l: 48, r: 6, t: 24, b: 26 }, top = Math.max(...was, 1), s = step(top);
+  const m = { l: 48, r: 6, t: 24, b: 26 }, top = Math.max(...was, ...hi, 1), s = step(top);
   const x = (q) => m.l + (q - 24) / 64 * (w - m.l - m.r), y = (v) => h - m.b - v / top * (h - m.t - m.b);
   clear(svg, w, h);
   for (let v = 0; v <= top; v += s) {
@@ -58,7 +68,7 @@ function drawQueue(now, was, lo, hi) {
   const line = (p) => p.slice(24, 88).map((v, i) => `${x(24.5 + i).toFixed(1)},${y(v).toFixed(1)}`);
   const area = (p) => `M${x(24.5)},${y(0)}L${line(p).join("L")}L${x(87.5)},${y(0)}Z`;
   svg.append(el("path", { d: area(was), fill: "var(--was-fill)" }), el("path", { d: "M" + line(was).join("L"), fill: "none", stroke: "var(--was)", "stroke-width": 2 }));
-  svg.append(el("path", { d: `M${line(hi).join("L")}L${line(lo).reverse().join("L")}Z`, fill: "var(--band)" }));
+  svg.append(el("path", { d: `M${line(hi).join("L")}L${line(lo).reverse().join("L")}Z`, fill: "var(--band)", stroke: "var(--teal)", "stroke-width": 1, "stroke-dasharray": "3 3" }));
   svg.append(el("path", { d: area(now), fill: "var(--now-fill)" }), el("path", { d: "M" + line(now).join("L"), fill: "none", stroke: "var(--teal)", "stroke-width": 2.5 }));
 }
 
@@ -102,31 +112,31 @@ function drawLife(city) {
 function show() {
   const name = $("city").value, city = J.cities[name], day = $("day").value, cut = +$("cut").value / 100;
   const was = profile(city, day, 0), now = profile(city, day, cut * FIT.damping);
-  const worst = profile(city, day, cut * FIT.damping_low), best = profile(city, day, cut * FIT.damping_high), base = total(was);
+  const base = total(was), [low, high] = cut ? J.fit.spread[Math.round(100 * cut) - 1] : [1, 1];
   $("cutout").textContent = pct(cut);
-  drawQueue(now, was, best, worst);
+  drawQueue(now, was, scaled(city, day, low), scaled(city, day, high));
   $("k1").textContent = pct(total(now) / base);
-  $("k1s").textContent = cut ? `of the jam delay is left (likely ${Math.round(100 * total(best) / base)} to ${pct(total(worst) / base)})` : "of the jam delay is left";
+  $("k1s").textContent = cut ? `of the jam delay is left by our rule. Real cases: ${Math.round(100 * low)} to ${pct(high)}` : "of the jam delay is left";
   $("k2").textContent = cut ? `1 in ${Math.round(1 / cut)}` : "none";
   $("k2s").textContent = "rush-hour drivers goes at another time, or not by car";
   $("k3").textContent = `${round2(base - total(now))} h`;
-  $("k3s").textContent = `saved in a day, of ${round2(base)} hours lost in these queues`;
+  $("k3s").textContent = `saved in a day by our rule, of ${round2(base)} hours lost in these queues`;
   drawLife(name);
 }
 
 function words() {
-  const all = Object.values(J.cities).map((c) => c.facts), r = all.map((f) => f.right), at = (p) => J.pooled.find((x) => x[0] === p);
-  const [mid, lo, hi] = FIT.half;
-  $("answer").textContent = `On motorways, about one in ${Math.round(100 / mid)} to lose half of it. When rush-hour traffic on English motorways fell by ${mid.toFixed(0)}% (range ${lo.toFixed(0)} to ${hi.toFixed(0)}%), ` +
-    `half of the time lost in jams was gone. Losing nine tenths of it took about ${FIT.ninety[0]}% (${FIT.ninety[1]} to ${FIT.ninety[2]}%). City streets need more: 13 to 29% for half, from two cities.`;
-  const m21 = at("2021-03"), o21 = at("2021-10"), m22 = at("2022-03"), m26 = at("2026-03"), pc = (x) => Math.abs(100 * x).toFixed(0) + "%";
-  $("lasted").textContent = `The gain did not last. In March 2021 rush traffic was ${pc(m21[1])} lower and ${pct(m21[2])} of the delay was left. By October 2021 traffic was ${pc(o21[1])} lower and ${pct(o21[2])} was left. ` +
-    `In March 2026 traffic was ${pc(m26[1])} lower and the delay was back to ${pct(m26[2])}. Whatever moves the drivers has to keep working.`;
+  const early = FITS["2020 to 2022"].half, all = FIT.half, at = (p) => J.pooled.find((x) => x[0] === p);
+  const low = (x) => Math.abs(100 * x).toFixed(0) + "%";
+  $("answer").textContent = `In 2020 to 2022, about one in ${Math.round(100 / early[0])} to lose half of it. In nine English regions, half of the time lost in motorway jams was gone when rush-hour traffic was ${early[0].toFixed(0)}% lower (range ${early[1].toFixed(0)} to ${early[2].toFixed(0)}%). ` +
+    `By 2023 the jams were back, although traffic was still about ${low(at("2023-03")[1])} lower. We do not know why.`;
+  $("answer2").textContent = `All years together give one in ${Math.round(100 / all[0])} (${all[0].toFixed(0)}%, range ${all[1].toFixed(0)} to ${all[2].toFixed(0)}%). From 2023 on there is no clear link, so no city can count on that number today.`;
+  $("lasted").textContent = `The gain did not last. In March 2021 rush traffic was ${low(at("2021-03")[1])} lower and ${pct(at("2021-03")[2])} of the delay was left. In October 2021 traffic was ${low(at("2021-10")[1])} lower and ${pct(at("2021-10")[2])} was left. ` +
+    `In March 2023 and 2024 traffic was still ${low(at("2023-03")[1])} lower, and ${pct(at("2023-03")[2])} and ${pct(at("2024-03")[2])} of the delay was there. We do not know why.`;
 }
 
 function shifts() {
   const name = $("city").value, s = J.cities[name].shifts, rows = [["30 minutes", s[1]], ["60 minutes", s[2]], ["90 minutes", s[3]], ["not by car", s[5]]];
-  $("shifttext").textContent = `Suppose one driver in ten in ${named(name)} moves away from the middle of the rush. Half an hour helps a little. An hour helps more, because the jams are long. This is the delay left:`;
+  $("shifttext").textContent = `Suppose one driver in ten in ${named(name)} moves away from the middle of the rush. Our arithmetic suggests that half an hour helps a little and an hour helps more, because the jams are long. This is the delay left by our rule:`;
   $("shift").innerHTML = rows.map(([k, v]) => `<div class="bar"><span>${k}</span><div><i style="width:${Math.min(100, 100 * v)}%"></i></div><b>${pct(v)}</b></div>`).join("");
 }
 
@@ -146,7 +156,7 @@ const MEASURES = [
   ["Pay drivers to avoid the rush", "A12 motorway to The Hague: 340 regular drivers, 50 working days. Their rush-hour driving fell by half.",
     "Gained: the drivers paid. Paid: the public.", `Fair for behavior, none for jams: 340 drivers cannot shorten a queue. We read only a search summary. ${a("https://swov.nl/en/publicatie/spitsmijden-effects-rewards-summary", "Report page")}.`],
   ["Start work later", "Honolulu 1988: about 3,500 downtown public workers started 45 minutes later for four weeks. Trips got less than 10% shorter.",
-    "Gained: mostly people who did not change. Some who did had longer trips.", `Good: about 2,000 workers asked four times, and trips timed on the road. ${a("https://its.uci.edu/research_products/working-paper-using-longitudinal-methods-for-analysis-of-a-short-term-transportation-demonstration-project", "Study")}.`],
+    "Gained: mostly people who did not change. Some who did had longer trips.", `Good: about 2,000 workers asked four times, and trips timed on the road. We read the abstract and a search summary. ${a("https://its.uci.edu/research_products/working-paper-using-longitudinal-methods-for-analysis-of-a-short-term-transportation-demonstration-project", "Study")}.`],
   ["Coordinate traffic lights", "Boston: 13.5% less delay at retimed junctions. São Paulo 2013: bus times 2% shorter over the day, 23% shorter outbound in the evening, 8% longer outbound in the morning.",
     "Gained: the main road. Side streets and people on foot can pay.", `Mixed. ${a("https://www.boston.gov/node/16381291", "Boston")} names no comparison group. ${a("https://www.cetsp.com.br/media/255312/nt%20230.pdf", "São Paulo")} alternated old and new plans. This project's ${a("https://github.com/Tokens4Humanity/via-appia/tree/main/simulations/santo-andre-pereira-barreto", "Santo André study")} finds 7 to 39% in simulation.`],
   ["Lower the speed limit", "Paris ring road, 70 to 50 km/h, 2024: jams down 16% and crashes down 17%, with slightly fewer cars.",

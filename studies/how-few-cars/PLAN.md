@@ -100,3 +100,13 @@ Tourism Week closes schools and many offices. In 2026 it began on Monday 30 Marc
 Monday and Tuesday of that week are compared with the same weekdays in the three weeks before, at every camera lane with complete rush hours (07:00 to 10:00, 16:00 to 20:00).
 The placebo treats the week before as if it were the holiday. We expect streets to respond less than motorways, as in Stockholm, where 22% fewer cars took away a third to a half of the delay.
 We would be wrong if delay fell as the motorway law says. Two days are few, and the result will be read as one case.
+
+## Slip in the second test, 30 December 2026, 15:57 UTC
+
+`halve.py` was meant for England. Run while Minnesota was still downloading, it also read October 2020 and the first day or two of March 2021 there, before their predictions were committed.
+We saw only the pooled fit move (half the delay at 6.1% instead of 7.0%), not the Minnesota values. The files were restored and the script now leaves Minnesota out.
+The predictions for Minnesota use the constants frozen above (0.35 and 8.5), so the slip cannot change them.
+
+## Change after an independent review
+
+The first headline pooled all years into one driver in 14. That hid that the link disappears from 2023 on. Both groups are now reported apart, and the page shows the spread of real cases instead of the uncertainty of the fit.

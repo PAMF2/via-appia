@@ -28,9 +28,9 @@ A [study of Brazil's federal highways](studies/road-deaths-and-traffic/README.md
 
 ## How many drivers must move before the jam is gone?
 
-[![A slider moves 7% of rush-hour trips and the measured queue west of London shrinks by about half](studies/how-few-cars/figures/page.png)](studies/how-few-cars/README.md)
+[![A slider moves 7% of rush-hour trips. The page draws the measured queue west of London, the rule's estimate and the wide range of what really happened](studies/how-few-cars/figures/page.png)](studies/how-few-cars/README.md)
 
-A [study of road detectors in eleven metropolitan areas](studies/how-few-cars/README.md) asks how much would have to change. On motorways about **one rush-hour driver in 14** (range: one in 26 to one in 9) goes with losing half of the jam. City streets need more. When the drivers came back, the jams did too. Its page lets you pick a city and watch a measured queue shrink.
+A [study of road detectors](studies/how-few-cars/README.md) asks how much would have to change. In nine English regions, half of the time lost in motorway jams was gone in 2020 to 2022 when rush-hour traffic was about **5% lower**, one driver in 22. By 2023 the jams were back, although traffic was still about 5% lower. We do not know why, so no city can count on that number today. The page shows measured queues in eleven metropolitan areas.
 
 ## Can closing a road help?
 
