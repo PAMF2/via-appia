@@ -95,7 +95,11 @@ def load():
     index = {s["name"]: i for i, s in enumerate(sites)}
     shape = (len(sites), len(DAYS), 96)
     cars, density, seen = np.zeros(shape), np.zeros(shape), np.zeros(shape)
-    for d, day in enumerate(DAYS):
+    kept = os.path.join(CACHE, "quarters.npz")
+    if os.path.exists(kept):
+        with np.load(kept) as z:
+            cars, density, seen = z["cars"], z["density"], z["seen"]
+    for d, day in enumerate(DAYS if not os.path.exists(kept) else ()):
         for name in sorted(n for n in os.listdir(CACHE) if n.startswith(day)):
             q = int(name[9:11]) * 4 + int(name[11:13]) // 15
             with gzip.open(os.path.join(CACHE, name)) as f:
@@ -115,6 +119,7 @@ def load():
                     cars[i, d, q] += c
                     density[i, d, q] += k
                     seen[i, d, q] += 1
+    np.savez_compressed(kept, cars=cars, density=density, seen=seen)
     for x in (cars, density, seen):                                  # three minutes of data per quarter is noisy: use 45-minute means
         pad = np.pad(x, ((0, 0), (0, 0), (1, 1)))
         x[:] = pad[:, :, :-2] + pad[:, :, 1:-1] + pad[:, :, 2:]

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How few cars? What it takes to clear a traffic jam · Via Appia</title>
+<meta name="description" content="Pick a city, take some cars out of the rush hour and watch the measured queue shrink. Detector data from eleven metropolitan areas." />
+<link rel="stylesheet" href="fonts/fonts.css" />
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f8f9fb; --paper: #ffffff; --soft: #f1f4f8; --line: #dde3ea; --line-soft: #eaeff4;
+    --ink: #111827; --muted: #4b5563; --teal: #0b7a6e; --teal-ink: #075950; --teal-bg: #e7f6f4;
+    --was: #94a3b8; --was-fill: rgba(148, 163, 184, .28); --now-fill: rgba(11, 122, 110, .30); --band: rgba(11, 122, 110, .16);
+    --warn: #b93822; --amber: #7c4a03; --amber-bg: #fef7e7; --amber-line: #f2d39b;
+    --sans: Inter, system-ui, sans-serif; --mono: "Roboto Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1420; --paper: #161e2c; --soft: #1d2737; --line: #2d3a4e; --line-soft: #243044;
+      --ink: #eef2f7; --muted: #a9b5c6; --teal: #3cc0ae; --teal-ink: #7fded0; --teal-bg: #12332f;
+      --was: #7d8ca3; --was-fill: rgba(125, 140, 163, .25); --now-fill: rgba(60, 192, 174, .32); --band: rgba(60, 192, 174, .16);
+      --warn: #ff9a84; --amber: #f5cf8b; --amber-bg: #2f2612; --amber-line: #5c4a1f;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 20px 56px; }
+  .brand { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--teal); margin-bottom: 14px; }
+  .brand a { color: inherit; text-decoration: none; }
+  h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.14; letter-spacing: -.03em; max-width: 24ch; }
+  h2 { margin: 40px 0 6px; font-size: 21px; letter-spacing: -.02em; line-height: 1.25; }
+  p { margin: 0 0 12px; max-width: 68ch; }
+  .lead { font-size: 17px; }
+  .sub { color: var(--muted); }
+  a { color: var(--teal-ink); }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 16px 0; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 14px; }
+  label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  select { width: 100%; font: 600 16px var(--sans); color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; min-height: 44px; }
+  .slide { grid-column: 1 / -1; }
+  .slide-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .slide output { font-size: 26px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--teal); }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; border-radius: 6px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: var(--sans); fill: var(--muted); }
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .kpi { background: var(--soft); border-radius: 12px; padding: 12px 14px; }
+  .kpi b { display: block; font-size: 24px; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 13px; color: var(--muted); line-height: 1.35; display: block; }
+  .note { background: var(--amber-bg); border: 1px solid var(--amber-line); color: var(--amber); border-radius: 10px; padding: 10px 14px; font-size: 14.5px; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+  .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.on td { background: var(--teal-bg); }
+  .bars { display: grid; gap: 8px; margin-top: 8px; }
+  .bar { display: grid; grid-template-columns: 132px 1fr 46px; gap: 10px; align-items: center; font-size: 14px; }
+  .bar div { background: var(--soft); border-radius: 5px; height: 18px; }
+  .bar div i { display: block; height: 100%; background: var(--teal); border-radius: 5px; }
+  .bar b { text-align: right; font-variant-numeric: tabular-nums; }
+  footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+  @media (max-width: 620px) {
+    .wrap { padding: 16px 16px 40px; }
+    h1 { font-size: 27px; }
+    .card { padding: 14px; border-radius: 14px; }
+    .controls { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: 1fr; }
+    .kpi { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 10px; padding: 10px 12px; }
+    .kpi b { font-size: 21px; }
+    .stack thead { display: none; }
+    .stack tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .stack td { display: block; border: 0; padding: 2px 0; }
+    .stack td:first-child { font-weight: 700; }
+    .stack td[data-h]::before { content: attr(data-h) ": "; color: var(--muted); font-weight: 600; }
+    .bar { grid-template-columns: 104px 1fr 42px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><a href="https://github.com/Tokens4Humanity/via-appia">Via Appia</a> · How few cars?</div>
+  <h1>How many drivers must move before the jam is gone?</h1>
+  <p class="lead" id="answer"></p>
+  <p class="sub">For a mayor weighing a new road against moving some trips, and for an employer or school that sets the hour people arrive. These are motorways and expressways. City streets respond less.</p>
+
+  <div class="card">
+    <div class="controls">
+      <div><label for="city">City</label><select id="city"></select></div>
+      <div><label for="day">Day</label><select id="day"></select></div>
+      <div class="slide">
+        <div class="slide-top"><label for="cut">Fewer cars at rush hour</label><output id="cutout" for="cut"></output></div>
+        <input type="range" id="cut" min="0" max="25" step="1" value="5" />
+      </div>
+    </div>
+    <svg id="queue" role="img" aria-labelledby="queue-t"><title id="queue-t">Cars stuck in queues by time of day</title></svg>
+    <div class="key"><span><i style="background:var(--was)"></i>measured</span><span><i style="background:var(--teal)"></i>expected with fewer cars</span><span><i style="background:var(--band);border:1px solid var(--teal)"></i>likely range</span></div>
+    <div class="kpis" aria-live="polite">
+      <div class="kpi"><b id="k1"></b><span id="k1s"></span></div>
+      <div class="kpi"><b id="k2"></b><span id="k2s"></span></div>
+      <div class="kpi"><b id="k3"></b><span id="k3s"></span></div>
+    </div>
+  </div>
+
+  <h2>What happened when cars really left the road</h2>
+  <p>Each dot is one English city region in one later period, compared with March 2019 at the same detectors. The pandemic took cars away without adding a lane.</p>
+  <div class="card">
+    <svg id="life" role="img" aria-labelledby="life-t"><title id="life-t">Change in rush-hour traffic against jam delay left</title></svg>
+    <div class="key"><span><i style="background:var(--teal);border-radius:50%"></i>2020 to 2022</span><span><i style="background:var(--warn);border-radius:50%"></i>2023 to 2026</span><span><i style="background:none;border:2px solid var(--ink);border-radius:50%"></i>chosen city</span></div>
+  </div>
+  <p id="lasted"></p>
+
+  <h2>Would shifting hours do it?</h2>
+  <p id="shifttext"></p>
+  <div class="card"><div class="bars" id="shift"></div></div>
+  <p class="sub">This part is arithmetic on measured queues. No city has tested it here. Drivers before the middle of the jam go earlier, drivers after it go later.</p>
+
+  <h2>City by city</h2>
+  <div class="card scroll"><table id="cities"></table></div>
+  <p class="sub">"The queue itself" is the largest number of cars stuck at once, as a share of all drivers who pass while the jam lasts. If exactly those drivers chose another hour, the jam would not form. Nobody can pick them, so real plans need more.</p>
+
+  <h2>Which measures move that many cars?</h2>
+  <div class="card"><table class="stack" id="measures">
+    <thead><tr><th>Measure</th><th>What changed</th><th>Who gained, who paid</th><th>How good is the evidence</th></tr></thead>
+    <tbody></tbody></table></div>
+
+  <h2>What this cannot tell you</h2>
+  <p>Detectors count cars, not trips or people. Weather, crashes and roadworks move the delay of a three-day sample by a third or more with no change in traffic. In 2023 and 2024 rush traffic was about 5% below 2019 and the jams were as long as before. We do not know why. On Berlin streets the motorway rule failed.</p>
+  <p class="note">The first version of this rule failed its test: real jams shrank less than the arithmetic said. The version used here was corrected with English data from 2020 to 2022.</p>
+
+  <footer>
+    <p>Code, plan, tests and full tables: <a href="https://github.com/Tokens4Humanity/via-appia/tree/main/studies/how-few-cars">studies/how-few-cars</a>. Apache 2.0.</p>
+    <p>Data: National Highways WebTRIS (contains public sector information licensed under the Open Government Licence v3.0), Minnesota Department of Transportation, Transport Department of Hong Kong through data.gov.hk.</p>
+  </footer>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

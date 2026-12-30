@@ -3,13 +3,16 @@
     python report.py          writes cities.csv and prints the table of time shifts
 """
 import csv
+import json
 
 import numpy as np
 
 import cities
 import hongkong
 import jam
-from life import DAMPING
+
+with open("fit.json") as f:                  # written by halve.py, all English periods from 2020 to 2022
+    DAMPING = json.load(f)["2020 to 2022"]["damping"]
 
 DRAWS = 2000
 
@@ -75,7 +78,7 @@ def main():
             worst_day_half=pct(np.nanpercentile([d[2] for d in by_day], 90)), worst_day_right=pct(np.nanpercentile([d[0] for d in by_day], 90)),
             minutes_moved=round(p[5]), right_60=pct(alt["60"][0]), right_80=pct(alt["80"][0]), right_short=pct(alt["short"][0]),
             half_60=pct(alt["60"][2]), half_80=pct(alt["80"][2])))
-        print(rows[-1])
+        print(name, rows[-1]["right"], rows[-1]["half"], rows[-1]["half_damped"], flush=True)
         before = sum(q["hours"] for q in big)
         moves.append([name] + [round(sum(jam.shift_left(q, city["flow"], DAMPING * 0.10, m) for q in big) / before, 2) for m in (15, 30, 60, 90, 120)]
                      + [round(sum(np.interp(DAMPING * 0.10, jam.CUTS, q["curve"]) for q in big) / before, 2)])

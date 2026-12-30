@@ -93,3 +93,10 @@ We now fit one number and test it on data nobody here has looked at.
 Berlin publishes hourly counts and speeds for about 250 points on streets and city motorways, 2015 to 2024. We had read the first four lines of one file.
 The power law fitted on English motorways, (traffic ratio)^8.5, is applied unchanged to rush hours (07:00 to 10:00, 15:00 to 19:00), Tuesdays to Thursdays, in 13 later months against March 2019.
 Single points cannot show a queue, so delay is per kilometer at the point. Hourly averages hide short jams. If streets follow another curve, motorway numbers must not be used for streets.
+
+## Fourth test: streets of Montevideo, written before computing anything from its files
+
+Tourism Week closes schools and many offices. In 2026 it began on Monday 30 March, inside the March file. We had read the first two lines of each file.
+Monday and Tuesday of that week are compared with the same weekdays in the three weeks before, at every camera lane with complete rush hours (07:00 to 10:00, 16:00 to 20:00).
+The placebo treats the week before as if it were the holiday. We expect streets to respond less than motorways, as in Stockholm, where 22% fewer cars took away a third to a half of the delay.
+We would be wrong if delay fell as the motorway law says. Two days are few, and the result will be read as one case.
