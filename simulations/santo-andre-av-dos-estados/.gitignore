@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+runs_v3/
+.venv/
+av_dos_estados_raw.osm
+.DS_Store
