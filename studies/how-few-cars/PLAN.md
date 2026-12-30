@@ -62,3 +62,9 @@ A share above 20% in most cities would mean the "few cars" idea is wrong. A fail
 Motorways are not streets. Detectors do not see trips, only cars passing. Removing one queue can send cars faster to the next; with a uniform cut the next one never receives more than it does today, as long as capacity stays the same.
 Crashes and roadworks cause queues that have nothing to do with too many cars; they are included, because drivers sit in them.
 Sister studies in this project look at school holidays on English motorways and Paris streets, at the Paris ring road limit and at closed roads. This one uses their results and does not repeat them.
+
+## Added after seeing the traffic of later periods, before seeing any of their delays
+
+On school breaks traffic from 05:00 to 21:00 went up, not down, because the middle of the day fills while the rush empties. One number for the whole day cannot describe that.
+We keep the test as planned and add a second version: each carriageway gets its own change in traffic for each rush (05:00 to 11:00 and 14:00 to 20:00), applied to its own queues.
+Both versions are written to `predictions.csv` and judged by the same rule. The planned version stays the main one.

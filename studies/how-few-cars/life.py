@@ -59,6 +59,36 @@ def curve(base, sites, km, free, limit=0.7):
     return total / total[np.argmin(np.abs(jam.CUTS))]
 
 
+def by_rush(base, later, sites, km, free):
+    """Second version: each carriageway and each rush gets its own change in traffic (05-11 h and 14-20 h)."""
+    ok = {id(c): whole(c) for c in (base, later)}
+
+    def mean(c, rows, window):
+        f = np.where(ok[id(c)][:, :, None], c["flow"], np.nan)[rows][:, :, window]
+        return float((np.nanmean(np.nanmean(f, 2), 1) * km[rows]).sum())
+
+    here = [base["sites"][i] for i in sites]
+    before = after = 0.0
+    change = {}
+    for (road, side), order in jam.lanes_of_road(here).items():
+        rows = sites[order]
+        for half, window in enumerate((slice(20, 44), slice(56, 80))):
+            change[road, side, half] = mean(later, rows, window) / mean(base, rows, window) - 1
+    part = keep(base, sites)
+    held_km = jam.lengths
+    try:
+        jam.lengths = lambda *_: km[sites]
+        found = jam.queues(part, free=free[sites])
+    finally:
+        jam.lengths = held_km
+    for q in found:
+        c = jam.cut_curve(q["served"], q["queue"])
+        half = int(q["start"] + len(q["served"]) / 2 >= 50)
+        before += c[np.argmin(np.abs(jam.CUTS))]
+        after += float(np.interp(-change[q["road"], q["side"], half], jam.CUTS, c))
+    return after / before
+
+
 def each(names):
     base = cities.load()
     for name in names:
@@ -76,7 +106,8 @@ def predict():
             continue
         change = traffic(l, sites, km) / traffic(b, sites, km) - 1
         left = float(np.interp(-change, jam.CUTS, curve(b, sites, km, free)))
-        rows.append(dict(city=city, period=name, detectors=len(sites), traffic_change=round(change, 4), predicted_left=round(left, 4)))
+        rows.append(dict(city=city, period=name, detectors=len(sites), traffic_change=round(change, 4), predicted_left=round(left, 4),
+                         predicted_by_rush=round(by_rush(b, l, sites, km, free), 4)))
         print(*rows[-1].values())
     with open("predictions.csv", "w", newline="") as f:
         w = csv.DictWriter(f, rows[0])
@@ -105,7 +136,7 @@ def check():
 
 def verdict(rows):
     m = [float(r["measured_left"]) for r in rows]
-    guesses = {"curve": [float(r["predicted_left"]) for r in rows],
+    guesses = {"by rush": [float(r["predicted_by_rush"]) for r in rows], "curve": [float(r["predicted_left"]) for r in rows],
                "same percentage": [1 + float(r["traffic_change"]) for r in rows], "no change": [1.0] * len(rows)}
     for k, g in guesses.items():
         e = [a - b for a, b in zip(g, m)]
