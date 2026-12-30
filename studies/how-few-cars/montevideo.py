@@ -59,19 +59,25 @@ def quarters():
 
 
 def compare(flow, speed, free, pairs, limit):
-    """Traffic change and delay left, pooled over lanes with complete rush hours on every day used."""
+    """Traffic change and delay left, pooled over lanes with complete rush hours on every day used.
+
+    The unit of the counts does not matter: only ratios are used.
+    """
     late = np.where(speed < limit * free[:, None, None], flow * (1 / np.maximum(speed, 3) - 1 / free[:, None, None]), 0.0)
-    a = b = x = y = 0.0
+    parts = []
     for day, usual in pairs.items():
         d, u = int(day[-2:]), [int(k[-2:]) for k in usual]
         ok = np.isfinite(flow[:, [d] + u][:, :, RUSH] + speed[:, [d] + u][:, :, RUSH]).mean(2).min(1) > 0.9
         ok &= free > 20
-        a += flow[ok][:, u][:, :, RUSH].mean(1).sum()
-        b += flow[ok][:, d][:, RUSH].sum()
-        x += late[ok][:, u][:, :, RUSH].mean(1).sum()
-        y += late[ok][:, d][:, RUSH].sum()
-        lanes = int(ok.sum())
-    return lanes, b / a - 1, y / x
+        usual_flow, usual_late = (np.nanmean(z[ok][:, u][:, :, RUSH], (1, 2)) for z in (flow, late))
+        parts.append(np.column_stack([usual_flow, np.nanmean(flow[ok][:, d][:, RUSH], 1), usual_late, np.nanmean(late[ok][:, d][:, RUSH], 1)]))
+    rng, boot = np.random.default_rng(1), []
+    for _ in range(2000):                                          # draw lanes again
+        a, b, x, y = sum(p[rng.integers(len(p), size=len(p))].sum(0) for p in parts)
+        boot.append(y / x)
+    a, b, x, y = sum(p.sum(0) for p in parts)
+    return dict(lanes=min(len(p) for p in parts), traffic_change=round(b / a - 1, 4), delay_left=round(y / x, 4),
+                low=round(np.percentile(boot, 2.5), 4), high=round(np.percentile(boot, 97.5), 4))
 
 
 def check():
@@ -81,10 +87,10 @@ def check():
     with np.errstate(all="ignore"):
         free = np.nanpercentile(speed[:, :, 24:88].reshape(len(speed), -1), 85, axis=1)
     rows = []
-    for label, pairs in (("placebo week", PLACEBO), ("Tourism Week", PAIRS)):
+    single = [(f"Tourism Week, {k}", {k: v}) for k, v in PAIRS.items()]
+    for label, pairs in [("placebo week", PLACEBO), ("Tourism Week", PAIRS)] + single:
         for limit in (0.5, 0.6, 0.7):
-            lanes, change, left = compare(flow, speed, free, pairs, limit)
-            rows.append(dict(week=label, limit=limit, lanes=lanes, traffic_change=round(change, 4), delay_left=round(left, 4)))
+            rows.append(dict(week=label, limit=limit) | compare(flow, speed, free, pairs, limit))
             print(*rows[-1].values())
     with open("montevideo.csv", "w", newline="") as f:
         w = csv.DictWriter(f, rows[0])

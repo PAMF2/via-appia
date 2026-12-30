@@ -11,8 +11,8 @@ import cities
 import hongkong
 import jam
 
-with open("fit.json") as f:                  # written by halve.py, all English periods from 2020 to 2022
-    DAMPING = json.load(f)["2020 to 2022"]["damping"]
+with open("fit.json") as f:                  # written by halve.py, all English periods from 2020 to 2026
+    DAMPING = json.load(f)["2020 to 2026"]["damping"]
 
 DRAWS = 2000
 

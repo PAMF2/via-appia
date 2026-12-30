@@ -1,9 +1,11 @@
 """How much less rush traffic went with half the jam? All periods from July 2020 to March 2022, from real changes only.
 
     python halve.py        writes halve.csv (all cities together), points.csv (each city and period) and fit.json
+    python halve.py robust
 """
 import csv
 import json
+import sys
 
 import numpy as np
 
@@ -15,14 +17,14 @@ PANDEMIC = ("2020-07", "2020-09", "2020-10", "2021-03", "2021-05", "2021-10", "2
 LATER = ("2023-03", "2024-03", "2025-03", "2026-03")
 
 
-def rows(periods):
+def rows(periods, limit=0.7):
     out = []
     for city, name, b, l in life.each(periods):
         km, free, sites = jam.lengths(b["sites"]), jam.free_speed(b["speed"]), life.pair(b, l)
         if len(sites) >= 10:
             out.append(dict(city=city, period=name, change=life.rush_traffic(l, sites, km) / life.rush_traffic(b, sites, km) - 1,
-                            before=life.delay(b, sites, km, free), after=life.delay(l, sites, km, free),
-                            curve=life.curve(b, sites, km, free)))
+                            before=life.delay(b, sites, km, free, limit), after=life.delay(l, sites, km, free, limit),
+                            curve=life.curve(b, sites, km, free, limit)))
     return out
 
 
@@ -80,5 +82,17 @@ def main():
         json.dump(facts, f, indent=1)
 
 
+def robust():
+    """The cut that goes with half the delay, under other choices."""
+    cut = lambda some: round(100 * (1 - 0.5 ** (1 / fit(some)[0])), 1)
+    for label, periods in (("2020 to 2026", PANDEMIC + LATER), ("2020 to 2022", PANDEMIC)):
+        data = rows(periods)
+        print(label, cut(data))
+        for limit in (0.6, 0.8):
+            print("  jam below", limit, "of free speed", cut(rows(periods, limit)))
+        for key in ("period", "city"):
+            print("  leaving out one", key, *(f"{name} {cut([r for r in data if r[key] != name])}" for name in dict.fromkeys(r[key] for r in data)), sep="; ")
+
+
 if __name__ == "__main__":
-    main()
+    robust() if sys.argv[1:] == ["robust"] else main()

@@ -10,7 +10,7 @@
   :root {
     color-scheme: light dark;
     --bg: #f8f9fb; --paper: #ffffff; --soft: #f1f4f8; --line: #dde3ea; --line-soft: #eaeff4;
-    --ink: #111827; --muted: #4b5563; --teal: #0b7a6e; --teal-ink: #075950; --teal-bg: #e7f6f4;
+    --ink: #111827; --muted: #4b5563; --teal: #0b7a6e; --teal-ink: #075950; --teal-bg: #e7f6f4; --street: #5b4bc4;
     --was: #94a3b8; --was-fill: rgba(148, 163, 184, .28); --now-fill: rgba(11, 122, 110, .30); --band: rgba(11, 122, 110, .16);
     --warn: #b93822; --amber: #7c4a03; --amber-bg: #fef7e7; --amber-line: #f2d39b;
     --sans: Inter, system-ui, sans-serif; --mono: "Roboto Mono", ui-monospace, monospace;
@@ -18,7 +18,7 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0e1420; --paper: #161e2c; --soft: #1d2737; --line: #2d3a4e; --line-soft: #243044;
-      --ink: #eef2f7; --muted: #a9b5c6; --teal: #3cc0ae; --teal-ink: #7fded0; --teal-bg: #12332f;
+      --ink: #eef2f7; --muted: #a9b5c6; --teal: #3cc0ae; --teal-ink: #7fded0; --teal-bg: #12332f; --street: #b3a6ff;
       --was: #7d8ca3; --was-fill: rgba(125, 140, 163, .25); --now-fill: rgba(60, 192, 174, .32); --band: rgba(60, 192, 174, .16);
       --warn: #ff9a84; --amber: #f5cf8b; --amber-bg: #2f2612; --amber-line: #5c4a1f;
     }
@@ -77,6 +77,9 @@
     .stack td { display: block; border: 0; padding: 2px 0; }
     .stack td:first-child { font-weight: 700; }
     .stack td[data-h]::before { content: attr(data-h) ": "; color: var(--muted); font-weight: 600; }
+    #cities .wide { display: none; }
+    #cities th, #cities td { padding-right: 8px; }
+    #cities th { white-space: normal; }
     .bar { grid-template-columns: 104px 1fr 42px; }
   }
 </style>
@@ -86,14 +89,14 @@
   <div class="brand"><a href="https://github.com/Tokens4Humanity/via-appia">Via Appia</a> · How few cars?</div>
   <h1>How many drivers must move before the jam is gone?</h1>
   <p class="lead" id="answer"></p>
-  <p class="sub">For a mayor weighing a new road against moving some trips, and for an employer or school that sets the hour people arrive. These are motorways and expressways. City streets respond less.</p>
+  <p class="sub">For a mayor weighing a new road against moving some trips, and for an employer or school that sets the hour people arrive. The cities below are measured on their motorways and expressways.</p>
 
   <div class="card">
     <div class="controls">
       <div><label for="city">City</label><select id="city"></select></div>
       <div><label for="day">Day</label><select id="day"></select></div>
       <div class="slide">
-        <div class="slide-top"><label for="cut">Fewer cars at rush hour</label><output id="cutout" for="cut"></output></div>
+        <div class="slide-top"><label for="cut">Share of rush-hour trips that move</label><output id="cutout" for="cut"></output></div>
         <input type="range" id="cut" min="0" max="25" step="1" value="5" />
       </div>
     </div>
@@ -107,10 +110,10 @@
   </div>
 
   <h2>What happened when cars really left the road</h2>
-  <p>Each dot is one English city region in one later period, compared with March 2019 at the same detectors. The pandemic took cars away without adding a lane.</p>
+  <p>Each dot is one English city region in one later period, compared with March 2019 at the same detectors. The pandemic took cars away without adding a lane. Diamonds are city streets: the Stockholm charge of 2006, and a holiday week in Montevideo in 2026 against the three weeks before it.</p>
   <div class="card">
     <svg id="life" role="img" aria-labelledby="life-t"><title id="life-t">Change in rush-hour traffic against jam delay left</title></svg>
-    <div class="key"><span><i style="background:var(--teal);border-radius:50%"></i>2020 to 2022</span><span><i style="background:var(--warn);border-radius:50%"></i>2023 to 2026</span><span><i style="background:none;border:2px solid var(--ink);border-radius:50%"></i>chosen city</span></div>
+    <div class="key"><span><i style="background:var(--teal);border-radius:50%"></i>2020 to 2022</span><span><i style="background:var(--warn);border-radius:50%"></i>2023 to 2026</span><span><i style="background:var(--street);transform:rotate(45deg) scale(.8)"></i>city streets</span><span><i style="background:none;border:2px solid var(--ink);border-radius:50%"></i>chosen city</span></div>
   </div>
   <p id="lasted"></p>
 
@@ -129,8 +132,8 @@
     <tbody></tbody></table></div>
 
   <h2>What this cannot tell you</h2>
-  <p>Detectors count cars, not trips or people. Weather, crashes and roadworks move the delay of a three-day sample by a third or more with no change in traffic. In 2023 and 2024 rush traffic was about 5% below 2019 and the jams were as long as before. We do not know why. On Berlin streets the motorway rule failed.</p>
-  <p class="note">The first version of this rule failed its test: real jams shrank less than the arithmetic said. The version used here was corrected with English data from 2020 to 2022.</p>
+  <p>Detectors count cars, not trips or people. Weather, crashes and roadworks move the delay of a three-day sample by a third or more with no change in traffic. In 2023 and 2024 rush traffic was still about 5% below 2019, yet jams were as long as before. We do not know why. So a small cut can clear a jam, and it can also fail to. On Berlin streets the motorway rule failed, and jams there grew even in months with the same traffic.</p>
+  <p class="note">Our first rule, plain arithmetic on the queues, failed its test: real jams shrank less than it said. The slider uses a rule corrected with the English dots above, so those dots are not an independent test of it.</p>
 
   <footer>
     <p>Code, plan, tests and full tables: <a href="https://github.com/Tokens4Humanity/via-appia/tree/main/studies/how-few-cars">studies/how-few-cars</a>. Apache 2.0.</p>

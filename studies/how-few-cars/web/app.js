@@ -1,5 +1,5 @@
 "use strict";
-const J = window.JAMS, FIT = J.fit["2020 to 2022"], DT = 0.25;
+const J = window.JAMS, FIT = J.fit["2020 to 2026"], DT = 0.25;
 const $ = (id) => document.getElementById(id);
 const pct = (x) => Math.round(100 * x) + "%";
 const big = (x) => Math.round(x).toLocaleString("en-US");
@@ -61,6 +61,8 @@ function drawQueue(now, was, lo, hi) {
   svg.append(el("path", { d: area(now), fill: "var(--now-fill)" }), el("path", { d: "M" + line(now).join("L"), fill: "none", stroke: "var(--teal)", "stroke-width": 2.5 }));
 }
 
+/* city streets: [label, change in traffic, delay left, label side]. Stockholm from Eliasson and others (2009), Montevideo from montevideo.csv */
+const STREETS = [["Stockholm, morning", -0.18, 0.667, "end"], ["Stockholm, evening", -0.23, 0.5, "end"], ["Montevideo", -0.247, 0.252, "end"]];
 const LATE = ["2023-03", "2024-03", "2025-03", "2026-03"], EARLY = ["2020-07", "2020-09", "2020-10", "2021-03", "2021-05", "2021-10", "2022-03"];
 const MONTHS = { "03": "March", "05": "May", "07": "July", "09": "September", "10": "October" };
 const when = (p) => `${MONTHS[p.slice(5, 7)]} ${p.slice(0, 4)}`;
@@ -89,6 +91,11 @@ function drawLife(city) {
     dot.append(el("title", {}, `${c}, ${when(p)}: traffic ${change > 0 ? "+" : "−"}${Math.abs(100 * change).toFixed(0)}%, delay ${pct(delay)} of 2019`));
     svg.append(dot);
   }
+  for (const [label, change, delay, anchor] of STREETS) {
+    const cx = x(change), cy = y(delay), r = 6.5;
+    svg.append(el("path", { d: `M${cx},${cy - r}L${cx + r},${cy}L${cx},${cy + r}L${cx - r},${cy}Z`, fill: "var(--street)", stroke: "var(--paper)", "stroke-width": 1.5 }));
+    svg.append(el("text", { x: cx - 11, y: cy + 4, "text-anchor": anchor, "font-size": 12, "font-weight": 600, style: "fill:var(--ink)" }, label));
+  }
 }
 
 function show() {
@@ -109,11 +116,11 @@ function show() {
 function words() {
   const all = Object.values(J.cities).map((c) => c.facts), r = all.map((f) => f.right), at = (p) => J.pooled.find((x) => x[0] === p);
   const [mid, lo, hi] = FIT.half;
-  $("answer").textContent = `About one in ${Math.round(100 / mid)}, to lose half of it. When rush-hour traffic on English motorways fell by ${mid.toFixed(0)}% (range ${lo.toFixed(0)} to ${hi.toFixed(0)}%), ` +
-    `half of the time lost in jams was gone. Losing nine tenths of it took about ${FIT.ninety[0]}% (${FIT.ninety[1]} to ${FIT.ninety[2]}%).`;
+  $("answer").textContent = `On motorways, about one in ${Math.round(100 / mid)} to lose half of it. When rush-hour traffic on English motorways fell by ${mid.toFixed(0)}% (range ${lo.toFixed(0)} to ${hi.toFixed(0)}%), ` +
+    `half of the time lost in jams was gone. Losing nine tenths of it took about ${FIT.ninety[0]}% (${FIT.ninety[1]} to ${FIT.ninety[2]}%). City streets need more: 13 to 29% for half, from two cities.`;
   const m21 = at("2021-03"), o21 = at("2021-10"), m22 = at("2022-03"), m26 = at("2026-03"), pc = (x) => Math.abs(100 * x).toFixed(0) + "%";
   $("lasted").textContent = `The gain did not last. In March 2021 rush traffic was ${pc(m21[1])} lower and ${pct(m21[2])} of the delay was left. By October 2021 traffic was ${pc(o21[1])} lower and ${pct(o21[2])} was left. ` +
-    `In March 2026 traffic was ${pc(m26[1])} lower and the jams were back to ${pct(m26[2])}. Nothing kept the freed space free.`;
+    `In March 2026 traffic was ${pc(m26[1])} lower and the jams were back to ${pct(m26[2])}. Drivers came back, and so did the queues.`;
 }
 
 function shifts() {
@@ -124,19 +131,21 @@ function shifts() {
 
 function cityTable() {
   const now = $("city").value, one = (x) => x.toFixed(1);
-  $("cities").innerHTML = `<thead><tr><th>City</th><th class="n">Hours lost a day</th><th class="n">Minutes lost per driver</th><th class="n">The queue itself</th><th class="n">95% range</th></tr></thead><tbody>` +
-    Object.entries(J.cities).map(([n, c]) => `<tr class="${n === now ? "on" : ""}"><td>${n}</td><td class="n">${round2(c.facts.delay_hours_per_day)}</td><td class="n">${one(c.facts.minutes_lost)}</td>` +
+  $("cities").innerHTML = `<thead><tr><th>City</th><th class="n">Hours lost a day</th><th class="n wide">Minutes lost per driver</th><th class="n">The queue itself</th><th class="n">95% range</th></tr></thead><tbody>` +
+    Object.entries(J.cities).map(([n, c]) => `<tr class="${n === now ? "on" : ""}"><td>${n}</td><td class="n">${round2(c.facts.delay_hours_per_day)}</td><td class="n wide">${one(c.facts.minutes_lost)}</td>` +
       `<td class="n">${one(c.facts.right)}%</td><td class="n">${one(c.facts.right_low)} to ${one(c.facts.right_high)}%</td></tr>`).join("") + "</tbody>";
 }
 
 const a = (url, text) => `<a href="${url}">${text}</a>`;
 const MEASURES = [
-  ["Charge to enter the center", "Stockholm 2006: 22% fewer cars across the cordon, delays down by a third in the morning and by half in the evening. New York 2025: average speed in the zone up 15%.",
-    "Gained: drivers who still go, bus passengers. Paid: drivers who cross.", `Strongest. ${a("https://www.progress.org/wiki/eliasson-stockholm-trial-2006/", "Stockholm")} was measured before and after, and the drop in cars ${a("https://ideas.repec.org/p/hhs/ctswps/2012_003.html", "held for five years")}. ${a("https://www.nber.org/digest/202506/impact-new-york-citys-congestion-pricing-program", "New York")} was compared with other cities.`],
+  ["Charge to enter the center", "Stockholm 2006: 22% fewer cars crossed the cordon. Delay on the main roads fell by a third in the morning and by half in the evening. New York 2025: average speed in the zone up 15%.",
+    "Gained: drivers who still go, bus passengers. Paid: drivers who cross.", `Strongest here. ${a("https://f.hubspotusercontent30.net/hubfs/4056033/The%20Stockholm%20congestion%20charging%20trial%202006%20Overview%20of%20effects.pdf", "Stockholm")} compared the same months a year apart, traffic came back when the trial stopped, and the later permanent charge ${a("https://ideas.repec.org/p/hhs/ctswps/2012_003.html", "kept its effect for five years")}. ${a("https://www.nber.org/digest/202506/impact-new-york-citys-congestion-pricing-program", "New York")} was compared with five other cities.`],
+  ["Give a street to buses", "New York, 14th Street, 2019: bus trips 22 to 47% shorter, 24% more weekday passengers. Car trips on side streets took 0 to 3.4 minutes longer.",
+    "Gained: bus passengers. Paid: some drivers nearby.", `Fair: before and after, paid for by the city, read ${a("https://nyc.streetsblog.org/2019/12/18/mayor-finally-takes-his-busway-victory-lap-highlighting-need-for-more-car-free-transit-routes", "in a news report")}.`],
   ["Pay drivers to avoid the rush", "A12 motorway to The Hague: 340 regular drivers, 50 working days. Their rush-hour driving fell by half.",
-    "Gained: the drivers paid. Paid: the public.", `Fair for behavior, none for jams: too few drivers to shorten a queue. ${a("https://swov.nl/en/publicatie/spitsmijden-effects-rewards-summary", "Summary")}.`],
-  ["Start work later", "Honolulu 1988: half of 7,100 downtown workers started 45 minutes later for four weeks. Trips got less than 10% shorter.",
-    "Gained: mostly people who did not change. Some who did had longer trips.", `Good: same people surveyed four times, travel times driven. ${a("https://its.uci.edu/research_products/working-paper-using-longitudinal-methods-for-analysis-of-a-short-term-transportation-demonstration-project", "Study")}.`],
+    "Gained: the drivers paid. Paid: the public.", `Fair for behavior, none for jams: 340 drivers cannot shorten a queue. We read only a search summary. ${a("https://swov.nl/en/publicatie/spitsmijden-effects-rewards-summary", "Report page")}.`],
+  ["Start work later", "Honolulu 1988: about 3,500 downtown public workers started 45 minutes later for four weeks. Trips got less than 10% shorter.",
+    "Gained: mostly people who did not change. Some who did had longer trips.", `Good: about 2,000 workers asked four times, and trips timed on the road. ${a("https://its.uci.edu/research_products/working-paper-using-longitudinal-methods-for-analysis-of-a-short-term-transportation-demonstration-project", "Study")}.`],
   ["Coordinate traffic lights", "Boston: 13.5% less delay at retimed junctions. São Paulo 2013: bus times 2% shorter over the day, 23% shorter outbound in the evening, 8% longer outbound in the morning.",
     "Gained: the main road. Side streets and people on foot can pay.", `Mixed. ${a("https://www.boston.gov/node/16381291", "Boston")} names no comparison group. ${a("https://www.cetsp.com.br/media/255312/nt%20230.pdf", "São Paulo")} alternated old and new plans. This project's ${a("https://github.com/Tokens4Humanity/via-appia/tree/main/simulations/santo-andre-pereira-barreto", "Santo André study")} finds 7 to 39% in simulation.`],
   ["Close a road", "Do not expect it to help. In five model networks 0 to 6% of single closures helped at all, and the best saved 0.2% of travel time.",
