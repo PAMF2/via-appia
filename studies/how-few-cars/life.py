@@ -1,0 +1,116 @@
+"""Does the curve measured in March 2019 predict what happened when traffic really changed?
+
+    python life.py predict    reads only the traffic of later periods, writes predictions.csv
+    python life.py check      measures the delay of those periods and writes life.csv
+"""
+import csv
+import statistics as st
+import sys
+
+import numpy as np
+
+import cities
+import jam
+
+PERIODS = ("2019-05 break", "2019-08", "2020-10", "2021-03", "2022-03", "2023-03", "2024-03", "2025-03", "2026-03")
+WIDE = slice(20, 84)       # 05:00 to 21:00
+
+
+def whole(city):
+    """Site-days with at least 90% of the quarters from 05:00 to 21:00."""
+    return np.isfinite(city["speed"][:, :, WIDE]).mean(2) >= 0.9
+
+
+def pair(base, later):
+    """Sites with at least 6 good base days (or two thirds of them) and 2 good later days."""
+    a, b = whole(base).sum(1), whole(later).sum(1)
+    return np.nonzero((a >= 2 * base["flow"].shape[1] / 3) & (b >= 2))[0]
+
+
+def traffic(city, sites, km):
+    """Vehicle-kilometers per day, 05:00 to 21:00, using each site's good days."""
+    ok = whole(city)
+    f = np.where(ok[:, :, None], city["flow"], np.nan)[sites][:, :, WIDE]
+    return float((np.nanmean(np.nanmean(f, 2), 1) * km[sites]).sum() * 16)
+
+
+def delay(city, sites, km, free, limit=0.7):
+    """Vehicle-hours per day in the queue, 06:00 to 22:00, using each site's good days."""
+    ok = whole(city)
+    held, _ = jam.excess(city["flow"], city["speed"], free, km, limit)
+    h = np.where(ok, held[:, :, jam.DAY].sum(2) * jam.DT, np.nan)[sites]
+    return float(np.nansum(np.nanmean(h, 1)))
+
+
+def keep(city, sites):
+    return dict(city, sites=[city["sites"][i] for i in sites], flow=city["flow"][sites], speed=city["speed"][sites])
+
+
+def curve(base, sites, km, free, limit=0.7):
+    """Pooled curve of the base days on these sites, as a share of the delay without a cut."""
+    part = keep(base, sites)
+    held_km = jam.lengths
+    try:
+        jam.lengths = lambda *_: km[sites]                 # same road length per detector as in the full network
+        found = jam.queues(part, limit, free=free[sites])
+    finally:
+        jam.lengths = held_km
+    total = sum(jam.cut_curve(q["served"], q["queue"]) for q in found)
+    return total / total[np.argmin(np.abs(jam.CUTS))]
+
+
+def each(names):
+    base = cities.load()
+    for name in names:
+        later = cities.load((name,))
+        for city, b in base.items():
+            if city in later and later[city]["flow"].shape[1]:
+                yield city, name, b, later[city]
+
+
+def predict():
+    rows = []
+    for city, name, b, l in each(PERIODS):
+        km, free, sites = jam.lengths(b["sites"]), jam.free_speed(b["speed"]), pair(b, l)
+        if len(sites) < 10:
+            continue
+        change = traffic(l, sites, km) / traffic(b, sites, km) - 1
+        left = float(np.interp(-change, jam.CUTS, curve(b, sites, km, free)))
+        rows.append(dict(city=city, period=name, detectors=len(sites), traffic_change=round(change, 4), predicted_left=round(left, 4)))
+        print(*rows[-1].values())
+    with open("predictions.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, rows[0])
+        w.writeheader()
+        w.writerows(rows)
+
+
+def check():
+    with open("predictions.csv") as f:
+        told = {(r["city"], r["period"]): r for r in csv.DictReader(f)}
+    rows = []
+    for city, name, b, l in each(PERIODS):
+        r = told.get((city, name))
+        if not r:
+            continue
+        km, free, sites = jam.lengths(b["sites"]), jam.free_speed(b["speed"]), pair(b, l)
+        before, after = delay(b, sites, km, free), delay(l, sites, km, free)
+        rows.append(dict(r, hours_before=round(before), hours_after=round(after), measured_left=round(after / before, 4)))
+        print(*rows[-1].values())
+    with open("life.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, rows[0])
+        w.writeheader()
+        w.writerows(rows)
+    verdict(rows)
+
+
+def verdict(rows):
+    m = [float(r["measured_left"]) for r in rows]
+    guesses = {"curve": [float(r["predicted_left"]) for r in rows],
+               "same percentage": [1 + float(r["traffic_change"]) for r in rows], "no change": [1.0] * len(rows)}
+    for k, g in guesses.items():
+        e = [a - b for a, b in zip(g, m)]
+        print(f"{k:16s} median error {st.median(map(abs, e)):.3f}  mean {st.mean(map(abs, e)):.3f}  too high in {sum(x > 0 for x in e)} of {len(e)}")
+
+
+if __name__ == "__main__":
+    {"predict": predict, "check": check}[sys.argv[1]]()
