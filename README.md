@@ -26,6 +26,10 @@ These are simulation results. The road layout and bus schedules come from public
 
 A [study of Brazil's federal highways](studies/road-deaths-and-traffic/README.md) joins nine years of crash records with traffic estimates. On BR-116, the stretches with most deaths and the stretches with most deaths for each vehicle are mostly in different states.
 
+## Can closing a road help?
+
+Braess's paradox says that it can. A [study of five benchmark networks](studies/closing-roads/README.md) closed 5,413 stretches of road one at a time. Between 1% and 6% of closures cut total travel time in the four real cities. The best one saved 0.21%, and most of them stopped helping when the number of trips changed by 20%.
+
 ## Try it in your city
 
 1. **Pick one corridor.** Find a public traffic count, a signal plan or a bus timetable. Document the location, date, time window and source.
