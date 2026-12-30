@@ -29,7 +29,7 @@ Open [`web/index.html`](web/index.html) in a browser. Pick a city and drag the s
 | Southampton-Portsmouth | 1,400 | 2.7 | 4.3 [2.4 to 6.0] |
 | Nottingham-Derby | 1,300 | 3.3 | 3.9 [2.6 to 5.7] |
 | Luton-Milton Keynes | 4,400 | 5.0 | 5.4 [4.4 to 6.4] |
-| Minneapolis-Saint Paul | 19,000 | 3.5 | 3.3 [2.8 to 3.9] |
+| Minneapolis-Saint Paul | 18,000 | 3.4 | 3.4 [2.8 to 4.1] |
 | Hong Kong | 7,000 | 1.7 | 1.9 [1.5 to 2.5] |
 <!-- end -->
 

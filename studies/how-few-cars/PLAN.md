@@ -110,3 +110,9 @@ The predictions for Minnesota use the constants frozen above (0.35 and 8.5), so 
 ## Change after an independent review
 
 The first headline pooled all years into one driver in 14. That hid that the link disappears from 2023 on. Both groups are now reported apart, and the page shows the spread of real cases instead of the uncertainty of the fit.
+
+## What the later years in Minnesota will tell, written before downloading them
+
+March of 2022 to 2026 in Minneapolis-Saint Paul is not downloaded yet. Its predictions will be committed before its delays are measured, with the same constants.
+If traffic there is lower and the delay stays near the 2019 level, the break after 2022 is not only English. If the delay follows the rule, the cause is likely to be in England or in our English detectors.
+If traffic is within 2% of 2019, Minnesota cannot tell.
