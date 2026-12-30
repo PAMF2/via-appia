@@ -26,6 +26,12 @@ These are simulation results. The road layout and bus schedules come from public
 
 A [study of Brazil's federal highways](studies/road-deaths-and-traffic/README.md) joins nine years of crash records with traffic estimates. On BR-116, the stretches with most deaths and the stretches with most deaths for each vehicle are mostly in different states.
 
+## How many drivers must move before the jam is gone?
+
+[![A slider moves 7% of rush-hour trips and the measured queue west of London shrinks by about half](studies/how-few-cars/figures/page.png)](studies/how-few-cars/README.md)
+
+A [study of road detectors in eleven metropolitan areas](studies/how-few-cars/README.md) asks how much would have to change. On motorways about **one rush-hour driver in 14** (range: one in 26 to one in 9) goes with losing half of the jam. City streets need more. When the drivers came back, the jams did too. Its page lets you pick a city and watch a measured queue shrink.
+
 ## Can closing a road help?
 
 Braess's paradox says that it can. A [study of five benchmark networks](studies/closing-roads/README.md) closed 5,413 stretches of road one at a time. Between 1% and 6% of closures cut total travel time in the four real cities. The best one saved 0.21%, and most of them stopped helping when the number of trips changed by 20%.
