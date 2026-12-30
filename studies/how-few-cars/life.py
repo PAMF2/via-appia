@@ -1,7 +1,9 @@
 """Does the curve measured in March 2019 predict what happened when traffic really changed?
 
-    python life.py predict    reads only the traffic of later periods, writes predictions.csv
-    python life.py check      measures the delay of those periods and writes life.csv
+    python life.py predict     reads only the traffic of later periods, writes predictions.csv
+    python life.py check       measures the delay of those periods and writes life.csv
+    python life.py predict2    second test, on places and periods not used before: predictions2.csv
+    python life.py check2      life2.csv
 """
 import csv
 import statistics as st
@@ -14,6 +16,10 @@ import jam
 
 PERIODS = ("2019-05 break", "2019-08", "2020-10", "2021-03", "2022-03", "2023-03", "2024-03", "2025-03", "2026-03")
 WIDE = slice(20, 84)       # 05:00 to 21:00
+RUSH = (slice(24, 40), slice(60, 76))      # 06:00 to 10:00 and 15:00 to 19:00
+DAMPING, POWER = 0.35, 8.5                 # fitted on 2020-10, 2021-03 and 2022-03 in England (calibrate.py)
+PLACEBO = ("2019-06", "2019-10")
+ENGLAND2 = PLACEBO + ("2020-07", "2020-09", "2021-05", "2021-10")
 
 
 def whole(city):
@@ -32,6 +38,13 @@ def traffic(city, sites, km):
     ok = whole(city)
     f = np.where(ok[:, :, None], city["flow"], np.nan)[sites][:, :, WIDE]
     return float((np.nanmean(np.nanmean(f, 2), 1) * km[sites]).sum() * 16)
+
+
+def rush_traffic(city, sites, km):
+    """Vehicle-kilometers per hour in the two rush periods."""
+    ok = whole(city)
+    f = np.where(ok[:, :, None], city["flow"], np.nan)[sites]
+    return float(sum((np.nansum(np.nanmean(f[:, :, w], 1), 1) * km[sites]).sum() for w in RUSH) / 32)
 
 
 def delay(city, sites, km, free, limit=0.7):
@@ -134,14 +147,62 @@ def check():
     verdict(rows)
 
 
+def second():
+    twin = "Minneapolis-Saint Paul"
+    for city, name, b, l in each(PERIODS + ENGLAND2):
+        if city == twin or name in ENGLAND2:
+            sites = pair(b, l)
+            if len(sites) >= 10:
+                yield city, name, b, l, jam.lengths(b["sites"]), jam.free_speed(b["speed"]), sites
+
+
+def predict2():
+    rows = []
+    for city, name, b, l, km, free, sites in second():
+        change = rush_traffic(l, sites, km) / rush_traffic(b, sites, km) - 1
+        c = curve(b, sites, km, free)
+        rows.append(dict(city=city, period=name, detectors=len(sites), traffic_change=round(change, 4),
+                         predicted_left=round(float(np.interp(-change * DAMPING, jam.CUTS, c)), 4),
+                         predicted_undamped=round(float(np.interp(-change, jam.CUTS, c)), 4),
+                         predicted_power=round((1 + change) ** POWER, 4)))
+        print(*rows[-1].values())
+    with open("predictions2.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, rows[0])
+        w.writeheader()
+        w.writerows(rows)
+
+
+def check2():
+    with open("predictions2.csv") as f:
+        told = {(r["city"], r["period"]): r for r in csv.DictReader(f)}
+    rows = []
+    for city, name, b, l, km, free, sites in second():
+        r = told.get((city, name))
+        if r:
+            before, after = delay(b, sites, km, free), delay(l, sites, km, free)
+            rows.append(dict(r, hours_before=round(before), hours_after=round(after), measured_left=round(after / before, 4)))
+            print(*rows[-1].values())
+    with open("life2.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, rows[0])
+        w.writeheader()
+        w.writerows(rows)
+    print("placebo periods")
+    verdict([r for r in rows if r["period"] in PLACEBO])
+    print("new places and periods")
+    verdict([r for r in rows if r["period"] not in PLACEBO])
+
+
 def verdict(rows):
     m = [float(r["measured_left"]) for r in rows]
-    guesses = {"by rush": [float(r["predicted_by_rush"]) for r in rows], "curve": [float(r["predicted_left"]) for r in rows],
-               "same percentage": [1 + float(r["traffic_change"]) for r in rows], "no change": [1.0] * len(rows)}
+    size = [float(r["hours_before"]) for r in rows]
+    names = {"predicted_by_rush": "by rush", "predicted_left": "main", "predicted_undamped": "undamped", "predicted_power": "power law"}
+    guesses = {label: [float(r[key]) for r in rows] for key, label in names.items() if key in rows[0]}
+    guesses |= {"same percentage": [1 + float(r["traffic_change"]) for r in rows], "no change": [1.0] * len(rows)}
     for k, g in guesses.items():
         e = [a - b for a, b in zip(g, m)]
-        print(f"{k:16s} median error {st.median(map(abs, e)):.3f}  mean {st.mean(map(abs, e)):.3f}  too high in {sum(x > 0 for x in e)} of {len(e)}")
+        print(f"{k:16s} median error {st.median(map(abs, e)):.3f}  mean {st.mean(map(abs, e)):.3f}  too high in {sum(x > 0 for x in e)} of {len(e)}  "
+              f"pooled {sum(a * b for a, b in zip(g, size)) / sum(size):.3f} against {sum(a * b for a, b in zip(m, size)) / sum(size):.3f}")
 
 
 if __name__ == "__main__":
-    {"predict": predict, "check": check}[sys.argv[1]]()
+    {"predict": predict, "check": check, "predict2": predict2, "check2": check2}[sys.argv[1]]()

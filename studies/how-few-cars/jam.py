@@ -66,7 +66,7 @@ def queues(city, limit=0.7, reach=1.0, free=None):
     km = lengths(sites, reach)
     held, jam = excess(flow, speed, free, km, limit)
     out = []
-    for road, order in lanes_of_road(sites).items():
+    for (road, side), order in lanes_of_road(sites).items():
         pos = [sites[i]["pos"] * sites[i]["sign"] for i in order]
         for d in range(flow.shape[1]):
             j = jam[order, d, DAY]
@@ -101,7 +101,7 @@ def queues(city, limit=0.7, reach=1.0, free=None):
                     continue
                 if bad.any():
                     served[bad] = np.interp(np.nonzero(bad)[0], np.nonzero(~bad)[0], served[~bad])
-                out.append(dict(road=road, day=d, start=t0 + DAY.start, served=served, queue=q,
+                out.append(dict(road=road, side=side, day=d, start=t0 + DAY.start, served=served, queue=q,
                                 sites=sorted({order[x] for x, _ in cells}),
                                 big=len(q) * DT >= MIN_HOURS and q.max() >= MIN_QUEUE))
     return out

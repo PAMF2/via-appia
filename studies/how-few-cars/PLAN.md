@@ -68,3 +68,22 @@ Sister studies in this project look at school holidays on English motorways and 
 On school breaks traffic from 05:00 to 21:00 went up, not down, because the middle of the day fills while the rush empties. One number for the whole day cannot describe that.
 We keep the test as planned and add a second version: each carriageway gets its own change in traffic for each rush (05:00 to 11:00 and 14:00 to 20:00), applied to its own queues.
 Both versions are written to `predictions.csv` and judged by the same rule. The planned version stays the main one.
+
+Correction, same day: the definition of the second version was committed before the check, but the script that writes its numbers stopped on a missing key, so `life.py check` printed the measured delays first.
+The key was then added and nothing else changed. The planned version was not affected.
+
+## Result of the planned test: it failed
+
+Neither version beats the simple rules. Median error in the remaining delay: planned curve 0.54, by carriageway and rush 0.36, "same percentage" 0.35, "no change" 0.33.
+The direction is clear. When traffic really fell, jams shrank much less than the arithmetic says: in October 2020 rush traffic was down 14% and 20% of the delay was left, not 3%.
+
+## Second test, written before opening any of its data
+
+We now fit one number and test it on data nobody here has looked at.
+
+- **Damping.** A road behaves as if only a part of the cut counted: remaining delay = curve(damping x cut). On October 2020, March 2021 and March 2022 in England the best damping is **0.35** (0.30 to 0.40 are about as good). It is fixed at 0.35.
+- **Rival.** A plain power law, remaining delay = (traffic ratio)^8.5, fitted on the same data. If it does as well, the curves of single cities add nothing.
+- Traffic is now rush traffic: vehicle-kilometers from 06:00 to 10:00 and 15:00 to 19:00 at the matched detectors.
+- **New data:** Minneapolis-Saint Paul in every period (another country, another agency, another kind of measurement); England in June 2019, October 2019, July 2020, September 2020, May 2021 and October 2021.
+  June and October 2019 are placebos: traffic should be nearly the same, so they show how much delay moves for other reasons.
+- **It passes** if, over all new city-periods outside the placebos, the median error is smaller than for both simple rules, the pooled remaining delay is within 0.15, and errors are not on one side in more than three quarters of cases.
