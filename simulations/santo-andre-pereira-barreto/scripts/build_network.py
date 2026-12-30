@@ -2,7 +2,7 @@
 """
 Convert data/raw/pereira_barreto.osm into a clean Eclipse SUMO network (net/pereira_barreto.net.xml)
 and export data/processed/corridor_topology.json with:
-  - Continuous NB and SB spines along Av. Pereira Barreto + 100% pure NB Corredor ABD busway spine
+  - Continuous NB and SB spines along Av. Pereira Barreto + 100% pure NB and SB Corredor ABD busway spines
   - Exact per-TLS foe matrices (from SUMO junction request foes + shared output lanes)
   - Exact per-link internal junction clearance distances (`via_lengths_m`) for physical all-red timing
   - Exact per-link pedestrian crossing lengths (`crossing_lengths_m`) for CONTRAN Vol. V clearance
@@ -22,14 +22,26 @@ import xml.etree.ElementTree as ET
 from collections import deque
 from pathlib import Path
 
+import sumo
 import sumolib
 import traci
 
 ROOT = Path(__file__).resolve().parent.parent
 OSM_FILE = ROOT / "data" / "raw" / "pereira_barreto.osm"
 NET_FILE = ROOT / "net" / "pereira_barreto.net.xml"
+IMPORT_DIR = ROOT / "net" / "import"
 TOPO_FILE = ROOT / "data" / "processed" / "corridor_topology.json"
 GTFS_FILE = ROOT / "data" / "processed" / "artesp_corridor_buses.json"
+
+# Southbound busway edges, by the names they have in the final network (--geometry.remove merges some of the
+# names used in busway.con.xml). Buses only: a guessed sidewalk here would add a second pedestrian crossing
+# beside the one the northbound lane already has.
+SB_BUSWAY_EDGES = [
+    "-288270091#1", "-288270091#0", "-730913830#1", "-730913830#0",
+    "-722001118#4", "-722001118#3", "-722001118#2", "-722001118#1", "-722001118#0",
+    "-187399536#0", "-720154500#1", "-720154500#0",
+    "-721646866#5", "-721646866#4", "-721646866#2", "-721646866#1", "-721646866#0",
+]
 
 
 def haversine_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
@@ -49,9 +61,15 @@ def build_net(force: bool = False) -> None:
         return
     NET_FILE.parent.mkdir(parents=True, exist_ok=True)
 
+    default_types = Path(sumo.SUMO_HOME) / "data" / "typemap" / "osmNetconvert.typ.xml"
     cmd = [
         "netconvert",
         "--osm-files", str(OSM_FILE),
+        # SUMO's own type map plus the two-way busway default; see the comments in net/import/
+        "--type-files", f"{default_types},{IMPORT_DIR / 'busway.typ.xml'}",
+        "--node-files", str(IMPORT_DIR / "busway.nod.xml"),
+        "--connection-files", str(IMPORT_DIR / "busway.con.xml"),
+        "--sidewalks.guess.exclude", ",".join(SB_BUSWAY_EDGES),
         "--output-file", str(NET_FILE),
         "--geometry.remove", "true",
         "--ramps.guess", "true",
@@ -186,9 +204,8 @@ def extract_topology() -> dict:
 
     # NB: Av. Lauro Gomes (286526565#1) -> Av. Ramiro Colleoni (730913826#1) 100% on pure Corredor ABD median
     abd_nb_spine = pure_abd_bfs("286526565#1", "730913826#1")
-    # SB: OSM currently maps the central Corredor ABD median as one-way NB north of Rua Caminho do Pilar;
-    # SB trunk buses run on the parallel Av. Pereira Barreto SB spine (disclosed transparently).
-    abd_sb_spine = list(sb_spine)
+    # SB: the opposite lane of the same median, from the S01 exit, where the SB car spine also starts
+    abd_sb_spine = pure_abd_bfs("-730913830#1", "-286526565#1")
 
     corridor_tls = []
     cross_approach_edges: dict[str, dict] = {}
@@ -300,9 +317,15 @@ def extract_topology() -> dict:
         n_links = len(phases[0]["state"]) if phases else 0
 
         # Exact foe pairs from SUMO junction foe matrix + shared output lane check (fixes C4!)
+        # except the NB vs SB busway lanes. SUMO lists them as foes only at S05, where they do not cross and stay
+        # 3.2 m apart, as at the other junctions. scripts/import_sensitivity.py shows what this choice changes.
+        nb_busway_links = {li for il, ol, li in conns if {il.getEdge().getID(), ol.getEdge().getID()} <= set(abd_nb_spine)}
+        sb_busway_links = {li for il, ol, li in conns if {il.getEdge().getID(), ol.getEdge().getID()} <= set(abd_sb_spine)}
         foe_pairs: list[list[int]] = []
         for a in range(n_links):
             for b in range(a + 1, n_links):
+                if {a, b} & nb_busway_links and {a, b} & sb_busway_links:
+                    continue
                 conflict = bool(out_lanes_by_tl.get(a, set()) & out_lanes_by_tl.get(b, set()))
                 if not conflict:
                     for na, ia in by_tl_node_idx.get(a, []):
@@ -730,7 +753,7 @@ def extract_topology() -> dict:
 
         abd_det: dict[str, float] = {}
         for ie_id in in_abd_edges:
-            for eid, extra_d in spine_neighbors(ie_id, [abd_nb_spine], 160.0, "up"):
+            for eid, extra_d in spine_neighbors(ie_id, [abd_nb_spine, abd_sb_spine], 160.0, "up"):
                 for ln in net.getEdge(eid).getLanes():
                     if ln.allows("bus") and (ln.getID() not in abd_det or extra_d < abd_det[ln.getID()]):
                         abd_det[ln.getID()] = extra_d
@@ -744,7 +767,7 @@ def extract_topology() -> dict:
 
         down_guard: set[str] = set(out_main_lanes) | set(out_abd_lanes)
         for oe_id in out_main_edges | out_abd_edges:
-            for eid, _ in spine_neighbors(oe_id, [abd_nb_spine, nb_spine, sb_spine], 120.0, "down"):
+            for eid, _ in spine_neighbors(oe_id, [abd_nb_spine, abd_sb_spine, nb_spine, sb_spine], 120.0, "down"):
                 for ln in net.getEdge(eid).getLanes():
                     if ln.allows("bus") or ln.allows("passenger"):
                         down_guard.add(ln.getID())

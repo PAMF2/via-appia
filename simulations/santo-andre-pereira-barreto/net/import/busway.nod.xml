@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The junctions netconvert joined by itself while the busway was one-way. A second busway lane changes
+     its guess, and with it the crossings and side-street routes, so the same junctions are named here. -->
+<nodes>
+    <!-- S05 -->
+    <join nodes="1306212432 1306212434 1306212449 1306212489 1659891707 1661706444 1679184612 1679184614 6917282709 6917282710 6917282712 6917282714 6919226575 6960444597 7299233898"/>
+    <joinExclude nodes="1389045578 1668129350 1668129351"/>
+    <!-- S06 -->
+    <join nodes="1306389042 1669529780 2070948047 6919302896 6919302897 6919302898"/>
+    <!-- S08 -->
+    <join nodes="12379289520 1306212491"/>
+</nodes>
