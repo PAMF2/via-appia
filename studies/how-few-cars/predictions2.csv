@@ -1,4 +1,6 @@
 city,period,detectors,traffic_change,predicted_left,predicted_undamped,predicted_power
+Minneapolis-Saint Paul,2020-10,101,-0.1833,0.1613,0.0187,0.1789
+Minneapolis-Saint Paul,2021-03,104,-0.1891,0.1634,0.0176,0.1684
 London,2019-06,41,-0.0395,0.6816,0.309,0.7101
 Birmingham,2019-06,40,-0.0333,0.6612,0.3362,0.7497
 Manchester,2019-06,34,0.0059,1.0655,1.1873,1.0516
