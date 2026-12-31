@@ -136,8 +136,9 @@ Every signal plan is statically verified against SUMO's junction foe matrix (`0`
 The crossings above are timed for `1.1 m/s`. In a [2010 São Paulo survey of 1,191 people aged 60 or over](https://doi.org/10.1093/geroni/igx004.3170), `95.7%` walked more slowly than that, and `69.7%` more slowly than `0.9 m/s`. We looked at every crossing and ran `EXP-00` and `EXP-02` again with crossings timed for `0.9 m/s` (20 seeds).
 
 - **The pedestrian signal runs out first. Cross traffic comes later.** At `0.68 m/s` or faster, even someone who steps off at the last moment is across before cross traffic gets green. "Across" means one crossing in the simulated network, and the avenue is split into several.
-- **Giving more time costs drivers and bus passengers more than people on foot.** On the green wave, each car loses `19.8 ± 3.5 s` more per trip and each bus passenger `37.6 ± 3.5 s`. The bus figure falls to `21.5 ± 6.3 s` when one crossing at `S09`, drawn at a slant in the network, is timed for `14.2 m` instead of `32.4 m`. The mean wait on foot rises by `1.2 ± 0.4 s`.
-- **The 150 s cycle fits `0.9 m/s` but not `0.8 m/s`.** At `0.8 m/s`, `S05` needs at least 151 s.
+- **The slower plan needs a longer cycle.** At `0.9 m/s`, `S05` needs at least 154 s, so every signal runs at `155 s` instead of `150 s`. That cycle does not fit `0.85 m/s`.
+- **Giving more time costs each car about 8 s per trip:** `7.8 ± 5.2 s` when all signals start together and `7.5 ± 4.0 s` on the green wave. In the first case the longer cycle takes `11.7 ± 3.2 s` off and the longer crossing times add `19.5 ± 4.1 s`. The mean wait on foot rises by `3.3 ± 1.7 s` and `2.2 ± 2.0 s`.
+- **The bus figure depends on the plan.** Each bus passenger loses `10.1 ± 2.5 s` more when all signals start together and `43.0 ± 2.7 s` on the green wave, where `35.9 ± 2.7 s` comes from the longer cycle. The two totals fall to `-2.1 ± 2.9 s` (no clear change) and `30.8 ± 1.8 s` when one crossing at `S09`, drawn at a slant in the network, is timed for `14.2 m` instead of `32.4 m`. The intervals do not cover how the bus timetable lines up with the cycle.
 
 Read the [method, sources and limits](docs/WALKING_SPEED.md), or open [`web/crossing.html`](web/crossing.html) in a browser to pick a pace and a signal.
 
@@ -156,7 +157,7 @@ uv run python scripts/offset_sensitivity.py       # Compare EXP-02 with 40 rando
 uv run python scripts/plot_offset_sensitivity.py  # Redraw the offset figure
 uv run python scripts/import_sensitivity.py       # Undo the import choices one by one (250 runs)
 uv run python scripts/export_web_data.py     # Refresh web/data.js
-uv run python scripts/walking_speed.py       # Time the crossings for 0.9 m/s (160 runs)
+uv run python scripts/walking_speed.py       # Time the crossings for 0.9 m/s (240 runs)
 uv run pytest -q && uv run python scripts/verify_experiments.py
 ```
 
