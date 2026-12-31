@@ -1,10 +1,11 @@
 """
 Tests for the page that draws every vehicle as a line (scripts/export_trajectories.py, web/lines.html).
 
-The committed file covers a whole hour. Its trip times are compared with results/runs.csv and its
-counts are worked out again from those trips. The first 15 minutes are also simulated again and
-compared with what SUMO itself wrote: positions, trip summary and signal states. The expected values
-come from those files and from the road network, not from the functions of the script.
+The committed file covers a whole hour. Its trip times are compared with results/runs.csv, and its
+counts and its strip of standing vehicles are worked out again from the lines. The first 15 minutes
+are also simulated again and compared with what SUMO itself wrote: positions, trip summary and
+signal states. The expected values come from those files and from the road network, not from the
+functions of the script. The page itself is not opened here.
 
 Run via: uv run pytest -q
 """
@@ -22,6 +23,8 @@ from math import floor
 from pathlib import Path
 
 import pytest
+import sumolib
+from sumolib.geomhelper import polygonOffsetWithMinimumDistanceToPoint
 
 from scripts.export_trajectories import WEB_DATA_JS, build_directions, simulate
 from src.demand import MEASURE_START_S
@@ -36,6 +39,7 @@ SIMULATED_S = 900  # The tests simulate again from the warm-up to 07:15
 # SUMO reports a stop at a station only when it ends, and a car only counts after 60 m on the avenue,
 # so what is seen in the last two minutes of a run that is cut short is not final.
 FINAL_S = SIMULATED_S - 120
+OFF_M = 8  # The page says that lines stay within 8 m of the simulated positions
 LINKS = [dict(c.attrib) for c in ET.parse(NET_FILE).getroot().iter("connection") if c.get("tl")]
 DIGITS = {c: i for i, c in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")}
 
@@ -61,9 +65,9 @@ def decode(line: str, direction: str) -> list[tuple[int, int, int]]:
     return [(*p, s) for p, s in zip(points, [*marks[2::2], 0])]
 
 
-def vehicles(direction: str) -> dict[str, dict]:
+def vehicles(shown: dict, direction: str) -> dict[str, dict]:
     out = {}
-    for kind, rows in DATA["directions"][direction]["vehicles"].items():
+    for kind, rows in shown["vehicles"].items():
         for row in rows:
             vid, together, wave, *trip = row.split(" ")
             assert vid not in out
@@ -76,7 +80,7 @@ def vehicles(direction: str) -> dict[str, dict]:
     return out
 
 
-VEHICLES = {d: vehicles(d) for d in SPINES}
+VEHICLES = {d: vehicles(DATA["directions"][d], d) for d in SPINES}
 
 
 def place(line: list[tuple[int, int, int]], t: float) -> float | None:
@@ -89,6 +93,30 @@ def place(line: list[tuple[int, int, int]], t: float) -> float | None:
 
 def standing_at(line: list[tuple[int, int, int]], t: int) -> bool:
     return any(t0 <= t < t1 and state == 1 for (t0, _, state), (t1, _, _) in zip(line, line[1:]))
+
+
+def places_stood(line: list[tuple[int, int, int]]) -> int:
+    """Stops less than 30 m apart count as one place, as the page says."""
+    stops = [y for _, y, state in line if state == 1]
+    return len(stops[:1]) + sum(abs(b - a) >= 30 for a, b in zip(stops, stops[1:]))
+
+
+def recount(shown: dict, direction: str) -> dict:
+    """The numbers in "trips", worked out again from the texts of the vehicles."""
+    out = {}
+    for group, kinds in (("car", ("car", "turn")), ("bus", ("trunk", "bus"))):
+        trips = [v for v in vehicles(shown, direction).values() if v["trip_s"] and v["kind"] in kinds]
+        change = [v["trip_s"]["wave"] - v["trip_s"]["together"] for v in trips]
+        out[group] = {
+            "count": len(trips),
+            "sooner": len([c for c in change if c < 0]),
+            "later": len([c for c in change if c > 0]),
+            "same": len([c for c in change if c == 0]),
+            "median_trip_s": {p: statistics.median(v["trip_s"][p] for v in trips) for p in PLANS},
+            "median_standing_s": {p: statistics.median(v["standing_s"][p] for v in trips) for p in PLANS},
+            "more_places": len([v for v in trips if places_stood(v["lines"]["wave"]) > places_stood(v["lines"]["together"])]),
+        }
+    return out
 
 
 @pytest.fixture(scope="module")
@@ -151,18 +179,9 @@ def test_exported_trips_are_the_published_run(plan):
 
 
 @pytest.mark.parametrize("direction", SPINES)
-def test_counts_are_a_recount_of_the_trips(direction):
-    shown = DATA["directions"][direction]["trips"]
-    for group, kinds in (("car", ("car", "turn")), ("bus", ("trunk", "bus"))):
-        trips = [v for v in VEHICLES[direction].values() if v["trip_s"] and v["kind"] in kinds]
-        change = [v["trip_s"]["wave"] - v["trip_s"]["together"] for v in trips]
-        assert shown[group]["count"] == len(trips)
-        assert shown[group]["sooner"] == len([c for c in change if c < 0])
-        assert shown[group]["later"] == len([c for c in change if c > 0])
-        assert shown[group]["same"] == len([c for c in change if c == 0])
-        for plan in PLANS:
-            assert shown[group]["median_trip_s"][plan] == statistics.median(v["trip_s"][plan] for v in trips)
-            assert shown[group]["median_standing_s"][plan] == statistics.median(v["standing_s"][plan] for v in trips)
+def test_counts_are_a_recount_of_the_lines(direction):
+    shown = DATA["directions"][direction]
+    assert shown["trips"] == recount(shown, direction)
 
 
 @pytest.mark.parametrize("direction", SPINES)
@@ -209,6 +228,25 @@ def test_strip_counts_the_vehicles_drawn_as_standing(direction, plan):
     over = max(line[-1][0] if d == "nb" else line[0][0] + trip_s - 1 for d, line, trip_s in trips)
     assert over <= (len(strip) - 1) * step < over + step
 
+
+def test_a_line_stands_as_long_as_its_trip_did():
+    """A standing piece ends at the first second of moving again, so each one can be up to 1 s off."""
+    for d in SPINES:
+        for vid, v in VEHICLES[d].items():
+            for plan, line in v["lines"].items() if v["trip_s"] else ():
+                drawn = sum(t1 - t0 for (t0, _, state), (t1, _, _) in zip(line, line[1:]) if state == 1)
+                assert abs(drawn - v["standing_s"][plan]) <= 3, (vid, plan)
+
+
+def test_no_line_is_faster_than_the_vehicles():
+    """The vehicles of the study drive at up to 50 km/h, and each end of a stretch can be 8 m off."""
+    for d in SPINES:
+        for vid, v in VEHICLES[d].items():
+            for line in v["lines"].values():
+                for (t0, y0, _), (t1, y1, _) in zip(line, line[1:]):
+                    assert abs(y1 - y0) <= 13.89 * (t1 - t0) + 2 * OFF_M, (vid, t0)
+
+
 def test_no_drawn_line_passes_through_a_red_bar():
     def passes(shift_s: float) -> tuple[int, int]:
         on_red = in_all = 0
@@ -253,6 +291,31 @@ def test_trip_times_equal_the_trip_summary(sumo, plan):
                 assert v["standing_s"][plan] == float(t.get("waitingTime")), vid
                 checked[direction, vid.split("_")[0]] += 1
     assert all(checked[d, "car"] >= 30 and checked[d, "trolley"] >= 2 for d in SPINES), checked
+
+
+def test_lines_are_where_sumo_has_the_vehicles(sumo):
+    """Along the centre line of the northbound busway, measured with sumolib instead of the script."""
+    net = sumolib.net.readNet(str(NET_FILE))
+    axis = [p[:2] for e in TOPO["abd_nb_spine_edges"] for p in net.getEdge(e).getShape()]
+    route = [net.getEdge(e).getShape() for e in TOPO["nb_spine_edges"]]
+    ends = [polygonOffsetWithMinimumDistanceToPoint(p[:2], axis) for p in (route[0][0], route[-1][-1])]
+    assert DATA["axis_m"] == pytest.approx(ends, abs=0.51)
+
+    road = {e: d for d, names in SPINES.items() for n in names for e in TOPO[n]}
+    for plan in PLANS:
+        last, compared = {}, 0
+        for r in sumo[plan]["positions"]:
+            vid, edge, t = r["vehicle_id"], r["vehicle_lane"].rsplit("_", 1)[0], float(r["timestep_time"]) - MEASURE_START_S
+            if not edge.startswith(":"):
+                last[vid] = road.get(edge)
+            if t < 0 or t % 15 or not last.get(vid) or plan not in VEHICLES[last[vid]].get(vid, {"lines": ()})["lines"]:
+                continue
+            drawn = place(VEHICLES[last[vid]][vid]["lines"][plan], t)
+            if drawn is not None:
+                compared += 1
+                at = polygonOffsetWithMinimumDistanceToPoint((float(r["vehicle_x"]), float(r["vehicle_y"])), axis)
+                assert abs(drawn - at) < OFF_M, (vid, plan, t)
+        assert compared > 4_000
 
 
 @pytest.mark.parametrize("plan", PLANS)
@@ -336,11 +399,18 @@ def test_standing_vehicles_are_the_ones_in_sumo(sumo, plan):
 
 
 def test_committed_file_is_what_the_script_writes(sumo):
-    """Signals, strip and every vehicle that has left the avenue by 07:15, exactly as committed."""
+    """
+    Signals, strip and every vehicle that has left the avenue by 07:15, exactly as committed. The
+    counts of a run that stops at 07:15 are other numbers, so they are checked against its own lines.
+    """
     hint = "Run scripts/export_trajectories.py again: the network, the plans, the trips or the script changed"
     again = json.loads(json.dumps(build_directions(sumo["raw"])))
     for direction, new in again.items():
         old = DATA["directions"][direction]
+        for group, counted in recount(new, direction).items():
+            # A vehicle that stops in the last second before 07:15 has no standing piece to count yet
+            assert abs(new["trips"][group].pop("more_places") - counted.pop("more_places")) <= 1, hint
+            assert new["trips"][group] == counted, hint
         assert new["signals"] == old["signals"], hint
         for plan in PLANS:
             steps = FINAL_S // 10

@@ -39,7 +39,8 @@ A line is a run of whole numbers: second and metre of its first point, then seco
 each next point. Metres count in the direction of travel. A "." before a pair means that the vehicle
 stands still in it (under 0.1 m/s) and a "," that it serves a bus station. Each number is written in
 base64 digits (A-Z a-z 0-9 - _) of 5 bits, lowest first, plus 32 when another digit follows. Moving
-stretches keep only the points needed to stay within 3 m of SUMO's positions.
+stretches keep only the points needed to stay within 3 m of SUMO's positions. Toward São Bernardo the
+car lanes bend away from the busway at Av. Gilda, and lines there are up to 8 m off.
 
 Usage:
   uv run python scripts/export_trajectories.py
