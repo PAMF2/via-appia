@@ -384,7 +384,7 @@
   const qs = new URLSearchParams(location.search);
   let lang = qs.get("lang");
   if (lang !== "pt" && lang !== "en") lang = (navigator.language || "en").toLowerCase().startsWith("pt") ? "pt" : "en";
-  const st = { dir: qs.get("dir") === "sb" ? "sb" : "nb", start: 1200, span: 700, now: null, follow: null, pinned: null, playing: false, morph: 1 };
+  const st = { dir: qs.get("dir") === "sb" ? "sb" : "nb", start: 1200, span: 700, now: null, paused: null, follow: null, pinned: null, playing: false, morph: 1 };
   let G = null;                                   // geometry of the current size
   const D = () => DIRS[st.dir];
   const T = () => COPY[lang];
@@ -758,30 +758,36 @@
 
   // --- The vehicle followed ---------------------------------------------------------------------
   const listed = (wide) => D().vehicles.filter((v) => v.trip && v.wide === wide);
-  function announce() {
-    const v = D().byId.get(st.pinned), d = describe(v), t = T(), list = listed(v.wide), k = list.indexOf(v), o = $("over");
+  /** The sentence and the Car/Bus switch say which vehicle is highlighted. Read aloud only when it was picked, not under a moving mouse. */
+  function tell(v, aloud) {
+    const d = describe(v), t = T();
     const result = d.f[0] && d.f[1] && !d.warm ? t.result(dur(d.f[0][0]), dur(d.f[1][0]), changeText(d)) : "";
+    $("who").setAttribute("aria-live", aloud ? "polite" : "off");
     $("who").innerHTML = `${t.who(d.name, d.at)} ${result}`;
+    document.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.kind === (v.wide ? "bus" : "car")));
+    return d;
+  }
+  function announce(aloud = true) {
+    const v = D().byId.get(st.pinned), d = tell(v, aloud), t = T(), list = listed(v.wide), k = list.indexOf(v), o = $("over");
     o.setAttribute("aria-valuemin", 1); o.setAttribute("aria-valuemax", list.length);
     o.setAttribute("aria-valuenow", Math.max(1, k + 1));
     o.setAttribute("aria-valuetext", `${$("who").textContent} ` + PLANS.map((p, i) => (d.f[i] && !d.warm ? `${t.plan[p]}: ${dur(d.f[i][0])}, ${t.idle(dur(d.f[i][1]))}.` : "")).join(" "));
     const kind = v.wide ? "bus" : "car";
-    document.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.kind === kind));
     $("prev").setAttribute("aria-label", t.previous[kind]); $("next").setAttribute("aria-label", t.next[kind]);
     $("prev").disabled = k === 0; $("next").disabled = k === list.length - 1;
   }
-  function pin(v) {
+  function pin(v, aloud) {
     st.pinned = st.follow = v.id;
-    st.now = null;
-    play(false); announce(); paint(); showTrip(v);
+    play(false); st.now = st.paused = null;
+    announce(aloud); paint(); showTrip(v);
   }
   const entry = (v) => (v.line.together || v.line.wave).T[0];
   const closest = (list, t) => list.reduce((a, b) => (Math.abs(entry(b) - t) < Math.abs(entry(a) - t) ? b : a));
   /** The trip `step` places later among the vehicles of the same kind. */
-  function stepBy(step) {
+  function stepBy(step, aloud) {
     const now = D().byId.get(st.pinned), list = listed(now.wide);
     const k = now.trip ? list.indexOf(now) : list.indexOf(closest(list, entry(now)));
-    pin(list[Math.max(0, Math.min(list.length - 1, k + step))]);
+    pin(list[Math.max(0, Math.min(list.length - 1, k + step))], aloud);
   }
 
   // --- Motion ---------------------------------------------------------------------------------
@@ -832,6 +838,7 @@
   function play(on) {
     if (!on && !st.playing) return;
     st.playing = on; playIcon();
+    st.paused = on ? null : st.now;
     if (!on) { paint(false); return; }
     panId++;
     if (st.now === null || st.now === LAST) st.now = st.now === null ? st.start : 0;
@@ -883,7 +890,7 @@
     if (e.pointerType === "touch" || st.playing || x < G.left) return;
     st.now = Math.max(0, Math.min(LAST, inv(x)));
     const id = nearest(x, y, reachOf(e));
-    if (id) st.follow = id;
+    if (id && id !== st.follow) { st.follow = id; tell(D().byId.get(id), false); }
     paint(false);
   });
   plots.addEventListener("pointerup", (e) => {
@@ -900,15 +907,18 @@
     drag = null;
   });
   plots.addEventListener("pointercancel", () => { drag = null; });
-  plots.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch" && !st.playing) { st.follow = st.pinned; st.now = null; paint(false); } });
+  plots.addEventListener("pointerleave", (e) => {      // back to the vehicle that was picked and to the moment that was paused
+    if (e.pointerType === "touch") return;
+    if (st.follow !== st.pinned) { st.follow = st.pinned; tell(D().byId.get(st.pinned), false); }
+    if (!st.playing) st.now = st.paused >= st.start && st.paused <= st.start + st.span ? st.paused : null;
+    paint(false);
+  });
   $("over").addEventListener("keydown", (e) => {
     if (e.key === " ") { e.preventDefault(); play(!st.playing); return; }
     const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 20, PageDown: -20, End: 1e6, Home: -1e6 }[e.key];
     if (!step || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
-    $("who").setAttribute("aria-live", "off");    // the slider already says it
-    stepBy(step);
-    $("who").setAttribute("aria-live", "polite");
+    stepBy(step, false);                         // the slider already says it
   });
   $("prev").onclick = () => stepBy(-1);
   $("next").onclick = () => stepBy(1);
@@ -922,7 +932,7 @@
   const toTime = (e) => { const r = strip.getBoundingClientRect(); return ((e.clientX - r.left) / (r.width - 6)) * LAST; };
   const moveTo = (t) => {
     play(false); panId++;
-    st.start = clampStart(t - st.span / 2); st.now = null; keepFollowing();
+    st.start = clampStart(t - st.span / 2); st.now = st.paused = null; keepFollowing();
     $("range").value = Math.round(st.start + st.span / 2);
     $("range").setAttribute("aria-valuetext", clock(+$("range").value));
     paint();
@@ -938,7 +948,7 @@
     const b = e.target.closest("[data-dir]");
     if (!b || b.dataset.dir === st.dir) return;
     play(false); panId++;
-    st.dir = b.dataset.dir; st.now = null;
+    st.dir = b.dataset.dir; st.now = st.paused = null;
     layout();
     for (const v of D().vehicles) delete v.mix;
     openAt(D().follow); render(); shiftLights(250);
