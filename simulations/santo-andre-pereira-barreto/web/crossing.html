@@ -471,7 +471,7 @@
     const plans = ["EXP-00", "EXP-02"];
     const row = (cls, name, cell) => `<tr${cls}><th scope="row">${name}</th>${plans.map((p) => `<td>${cell(DATA.cost[p])}</td>`).join("")}</tr>`;
     const rows = Object.entries(T.costRows).map(([who, name]) =>
-      row("", name, ({ total: { [who]: d } }) => `<b>${change(d)} s</b> ±&nbsp;${n(d.ci95_s, 1)}<span>${isClear(d) ? T.costCell(d) : T.unclear}</span>`) +
+      row("", name, ({ total: { [who]: d } }) => `<b>${change(d)} s</b> ±&nbsp;${n(d.ci95_s, 1)}<span>${isClear(d) ? keep(T.costCell(d)) : T.unclear}</span>`) +
       Object.entries(T.costParts).map(([part, label]) =>
         row(' class="part"', label, ({ [part]: { [who]: d } }) => `${change(d)} s ±&nbsp;${n(d.ci95_s, 1)}${isClear(d) ? "" : `<span>${T.unclear}</span>`}`)).join("")).join("");
     return `<table><thead><tr>${T.costCols.map((h) => (h ? `<th scope="col">${h}</th>` : "<td></td>")).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
@@ -484,7 +484,7 @@
         ? speeds.map((v) => {
             const value = values[SPEEDS.indexOf(v)];
             const fit = value <= CYCLE ? "" : value <= SLOW_CYCLE ? "mid" : "over";
-            return fit ? `<td class="${fit}">${short(value)}<span>${T[fit]}</span></td>` : `<td>${short(value)}</td>`;
+            return fit ? `<td class="${fit}">${short(value)}<span>${keep(T[fit])}</span></td>` : `<td>${short(value)}</td>`;
           }).join("")
         : `<td colspan="${speeds.length}">${T.none}</td>`;
       return `<tr><th scope="row">${s}</th>${cells}</tr>`;
