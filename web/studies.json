@@ -1,0 +1,152 @@
+{
+  "version": "1.0",
+  "project": "Via Appia",
+  "repo": "https://github.com/Tokens4Humanity/via-appia",
+  "discussion": "https://github.com/orgs/Tokens4Humanity/discussions/2",
+  "studies": [
+    {
+      "id": "santo-andre-pereira-barreto",
+      "kind": "corridor",
+      "status": "merged",
+      "prUrl": "https://github.com/Tokens4Humanity/via-appia/pull/1",
+      "repoPath": "simulations/santo-andre-pereira-barreto",
+      "viewerType": "iframe",
+      "viewerUrl": "sims/pereira-barreto/index.html",
+      "lat": -23.671,
+      "lng": -46.541,
+      "zoom": 14,
+      "badgeColor": "#087f79",
+      "city": { "en": "Santo André, SP", "pt": "Santo André, SP" },
+      "title": { "en": "Av. Pereira Barreto & Corredor ABD (2.4 km)", "pt": "Av. Pereira Barreto e Corredor ABD (2,4 km)" },
+      "shortMetric": { "en": "−27% delay · 9 signals", "pt": "−27% atraso · 9 semáforos" },
+      "headline": {
+        "en": "Coordinating nine traffic lights cut person-hours lost by 27% without hurting pedestrians or side streets—unlike stealing +15s of green, which grew side queues by 7%.",
+        "pt": "Coordenar nove semáforos reduziu em 27% as horas-pessoa perdidas sem prejudicar pedestres ou transversais—ao contrário de roubar +15s de verde, que aumentou filas laterais em 7%."
+      },
+      "calibration": { "en": "Geometry & ARTESP GTFS observed · volumes assumed", "pt": "Geometria e GTFS ARTESP observados · volumes estimados" },
+      "observed": {
+        "en": "OpenStreetMap corridor geometry (2,625 edges, 9 signalized intersections, 25 northbound ABD busway edges) and filtered ARTESP GTFS weekday 07–08h schedules (93 buses/h).",
+        "pt": "Geometria OpenStreetMap (2.625 arestas, 9 semáforos, 25 arestas norte do Corredor ABD) e tabela GTFS ARTESP 07–08h (93 ônibus/h)."
+      },
+      "assumed": {
+        "en": "Car (1,940/h) and pedestrian (240/h) volumes plus initial signal offsets; follow-up PR #4 tested 40 random starting offsets (coordination won 7–39% across all 40).",
+        "pt": "Volumes de carros (1.940/h), pedestres (240/h) e defasagens iniciais; o PR #4 testou 40 defasagens aleatórias (coordenação venceu 7–39% em todas)."
+      },
+      "whoGainedWhoWaited": {
+        "en": [
+          "Fair green wave (EXP-02): −26.7% person-hours, +7.4% ABD bus speed, −6.6% side-street queue, pedestrians flat (+1.1%, ~1s).",
+          "Stealing +15s green (EXP-01): side-street queues grew +7.0% and pedestrian waits rose +7.5%.",
+          "Active bus TSP gave ~0 extra gain to already-segregated northbound trolleybuses (−0.09 km/h)."
+        ],
+        "pt": [
+          "Onda verde justa (EXP-02): −26,7% horas-pessoa, +7,4% velocidade ABD, −6,6% fila lateral, pedestres estáveis (+1,1%, ~1s).",
+          "Roubar +15s de verde (EXP-01): filas laterais cresceram +7,0% e espera de pedestres subiu +7,5%.",
+          "Prioridade ativa (TSP) deu ganho nulo aos trólebus já segregados no sentido norte (−0,09 km/h)."
+        ]
+      },
+      "stats": [
+        { "label": { "en": "Corridor", "pt": "Corredor" }, "value": "2.4 km · 9 TLS" },
+        { "label": { "en": "Green-wave gain", "pt": "Ganho onda verde" }, "value": "−27% ph" },
+        { "label": { "en": "Random-offset check", "pt": "Teste 40 defasagens" }, "value": "−7% to −39%" },
+        { "label": { "en": "Pedestrian wait Δ", "pt": "Espera pedestre Δ" }, "value": "+0.7 s" }
+      ],
+      "author": "@patrickpassosb & @IGuiNITE"
+    },
+    {
+      "id": "belo-horizonte-roundabout",
+      "kind": "corridor",
+      "status": "merged",
+      "prUrl": "https://github.com/Tokens4Humanity/via-appia/pull/3",
+      "repoPath": "simulations/belo-horizonte-paulo-piedade-campos",
+      "viewerType": "bh_explorer",
+      "dataUrl": "data/bh_summary.json",
+      "lat": -19.961,
+      "lng": -43.963,
+      "zoom": 15,
+      "badgeColor": "#c2600a",
+      "city": { "en": "Belo Horizonte, MG", "pt": "Belo Horizonte, MG" },
+      "title": { "en": "Praça Paulo Piedade Campos Roundabout", "pt": "Rotatória Paulo Piedade Campos (Estoril)" },
+      "shortMetric": { "en": "Direction flips sign · 360 runs", "pt": "Direção inverte sinal · 360 rodadas" },
+      "headline": {
+        "en": "Giving the side street +10s of green saves up to 96.8 vehicle-hours when traffic heads toward Av. Barão Homem de Melo—but worsens total delay by +39.8 hours when traffic arrives from the avenue.",
+        "pt": "Dar +10s de verde à transversal economiza até 96,8 h-veículo quando o fluxo vai para a Av. Barão Homem de Melo—mas piora o atraso em +39,8 h quando o fluxo chega da avenida."
+      },
+      "calibration": { "en": "OSM geometry observed · volumes & splits assumed", "pt": "Geometria OSM observada · volumes estimados" },
+      "observed": {
+        "en": "OpenStreetMap single-lane 4-arm roundabout (~7 m radius) and signal on Av. Barão Homem de Melo ~60–100 m east with southbound slip road.",
+        "pt": "Rotatória de 1 faixa e 4 braços no OpenStreetMap (~7 m de raio) e semáforo na Av. Barão Homem de Melo ~60–100 m a leste com alça sul."
+      },
+      "assumed": {
+        "en": "400–1,400 cars/h entering the roundabout (half in middle 20 min), 1,000 cars/h each way on the avenue, 100s cycle (30s side green). No pedestrians or buses yet.",
+        "pt": "400–1.400 carros/h na rotatória (metade em 20 min), 1.000 carros/h por sentido na avenida, ciclo de 100s (30s lateral). Sem pedestres ou ônibus ainda."
+      },
+      "whoGainedWhoWaited": {
+        "en": [
+          "Toward avenue (≥800 cars/h): +10s side green cuts total loss by −18.7 to −96.8 veh-h; avenue drivers lose ~7s each.",
+          "From avenue: the exact same +10s change increases total loss by +17.8 to +39.8 veh-h.",
+          "Flattening the 20-minute arrival spike never hurts in either direction (up to −39.3 veh-h)."
+        ],
+        "pt": [
+          "Rumo à avenida (≥800 carros/h): +10s na lateral corta −18,7 a −96,8 h-veículo; motoristas da avenida perdem ~7s cada.",
+          "Vindo da avenida: o mesmo +10s piora o total em +17,8 a +39,8 h-veículo.",
+          "Diluir o pico de 20 minutos nunca piora em nenhum sentido (até −39,3 h-veículo)."
+        ]
+      },
+      "stats": [
+        { "label": { "en": "SUMO runs", "pt": "Rodadas SUMO" }, "value": "360" },
+        { "label": { "en": "+10s toward ave (1200/h)", "pt": "+10s p/ avenida (1200/h)" }, "value": "−96.8 h" },
+        { "label": { "en": "+10s from ave (1200/h)", "pt": "+10s da avenida (1200/h)" }, "value": "+39.8 h" },
+        { "label": { "en": "Flat arrivals max gain", "pt": "Ganho sem pico 20m" }, "value": "−39.3 h" }
+      ],
+      "author": "@IGuiNITE"
+    },
+    {
+      "id": "brazil-road-deaths-br116",
+      "kind": "study",
+      "status": "merged",
+      "prUrl": "https://github.com/Tokens4Humanity/via-appia/pull/5",
+      "repoPath": "studies/road-deaths-and-traffic",
+      "viewerType": "road_deaths",
+      "svgUrl": "assets/br-116.svg",
+      "lat": -14.8,
+      "lng": -42.5,
+      "zoom": 5,
+      "badgeColor": "#d82b38",
+      "city": { "en": "Brazil Federal Highways (BR-116 & 5,160 stretches)", "pt": "Rodovias Federais do Brasil (BR-116 e 5.160 trechos)" },
+      "title": { "en": "Road Deaths vs. Traffic Carried (2017–2025)", "pt": "Mortes em Rodovias vs. Tráfego (2017–2025)" },
+      "shortMetric": { "en": "631,306 crashes · 7/38 overlap", "pt": "631.306 sinistros · 7/38 coincidem" },
+      "headline": {
+        "en": "On BR-116, the deadliest stretches sit between São Paulo and Rio—but the highest death rates per vehicle-km move north to MG, BA, and CE. Only 7 of 38 worst stretches overlap.",
+        "pt": "Na BR-116, os trechos com mais mortes ficam entre SP e RJ—mas as maiores taxas por veículo-km migram para MG, BA e CE. Só 7 dos 38 piores trechos coincidem."
+      },
+      "calibration": { "en": "Observed PRF crash records + DNIT traffic estimates", "pt": "Registros PRF observados + tráfego DNIT" },
+      "observed": {
+        "en": "631,306 federal highway crash records (PRF, 2017–2025) joined with DNIT VMDa traffic estimates across 5,160 stretches (10 km; verified at 5 km and 20 km).",
+        "pt": "631.306 registros de sinistros da PRF (2017–2025) cruzados com estimativas de tráfego DNIT em 5.160 trechos de 10 km (verificados em 5 e 20 km)."
+      },
+      "assumed": {
+        "en": "Retrospective study: traffic coverage through 2025 determined which stretches qualified across 2019–2025 out-of-sample tests.",
+        "pt": "Estudo retrospectivo: cobertura de tráfego até 2025 definiu quais trechos entraram nos testes fora da amostra (2019–2025)."
+      },
+      "whoGainedWhoWaited": {
+        "en": [
+          "Deadliest 10% on BR-116 (SP–RJ): 34% of deaths and 33% of traffic (SP km 220–230: 65 deaths, 3.8 per 100M veh-km).",
+          "Highest-rate 10% (MG, BA, CE): 21% of deaths on just 5% of traffic (MG km 280–290: 42 deaths, 36.7 per 100M veh-km — nearly 10× deadlier per trip).",
+          "For next year's total deaths, past crashes win (30.6% vs 26.2%); for death rate per km, 3-year death rate wins (2.64× vs 1.88×)."
+        ],
+        "pt": [
+          "10% com mais mortes na BR-116 (SP–RJ): 34% das mortes e 33% do tráfego (SP km 220–230: 65 mortes, 3,8 por 100M veíc-km).",
+          "10% com maior taxa (MG, BA, CE): 21% das mortes com só 5% do tráfego (MG km 280–290: 42 mortes, 36,7 por 100M veíc-km — quase 10× mais letal).",
+          "Para prever total de mortes no ano seguinte, sinistros vencem (30,6% vs 26,2%); para taxa por km, taxa de mortes em 3 anos vence (2,64× vs 1,88×)."
+        ]
+      },
+      "stats": [
+        { "label": { "en": "PRF crash records", "pt": "Registros PRF" }, "value": "631,306" },
+        { "label": { "en": "BR-116 worst-10% overlap", "pt": "Sobreposição top 10%" }, "value": "7 / 38" },
+        { "label": { "en": "Next-year deaths (regression)", "pt": "Mortes ano seg. (reg.)" }, "value": "31.7%" },
+        { "label": { "en": "Next-year rate ratio (reg.)", "pt": "Razão de taxa (reg.)" }, "value": "2.75×" }
+      ],
+      "author": "@PAMF2 & @Eduardo-Ferraz"
+    }
+  ]
+}
