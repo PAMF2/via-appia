@@ -1,0 +1,118 @@
+1. VALIDATION
+textbook Braess network: 92.000000 per driver with the middle link, 83.000000 without it (expected 92 and 83)
+Sioux Falls: 76 links, 528 pairs, 360600 trips; total time 7480225.3; against published flows -4.1e-12; objective against published +0.0e+00; gap 3e-13
+Anaheim: 914 links, 1406 pairs, 104694 trips; total time 1419913.9; against published flows -9.2e-15; objective against published none published; gap 3e-15
+Winnipeg: 2836 links, 4344 pairs, 64775 trips; total time 925828.1; against published flows +1.4e-12; objective against published +2.4e-15; gap 5e-13
+Barcelona: 2522 links, 7922 pairs, 184680 trips; total time 1365715.7; against published flows -1.2e-12; objective against published +6.9e-15; gap 2e-13
+Chicago Sketch: 2950 links, 93135 pairs, 1137493 trips; total time 18935450.3; against published flows +1.6e-12; objective against published -1.0e-14; gap 6e-13
+
+2. CLOSE ONE LINK, demand of the trip table
+Sioux Falls: 76 tested, 0 cut a trip off, 76 solved; 0 help (0.0%), 0 by 0.1% or more, 0 by 1% or more
+   coordinated routing would save 3.82%; smallest change +2.8110%, median +10.7216%, largest +45.61%; 0 fall by less than the threshold
+   76 closures add time (100.0%)
+Anaheim: 796 tested, 37 cut a trip off, 759 solved; 45 help (5.9%), 3 by 0.1% or more, 0 by 1% or more
+   coordinated routing would save 1.75%; smallest change -0.2100%, median +0.0526%, largest +21.87%; 2 fall by less than the threshold
+   643 closures add time (84.7%)
+   41 different effects among the 45 links that help
+   best closure 71-255 saves 0.2100%, or 12.0% of what coordination would save
+Winnipeg: 2284 tested, 21 cut a trip off, 2263 solved; 56 help (2.5%), 0 by 0.1% or more, 0 by 1% or more
+   coordinated routing would save 3.86%; smallest change -0.0421%, median +0.0260%, largest +9.99%; 12 fall by less than the threshold
+   1774 closures add time (78.4%)
+   50 different effects among the 56 links that help
+   best closure 642-679 saves 0.0421%, or 1.1% of what coordination would save
+Barcelona: 1957 tested, 12 cut a trip off, 1945 solved; 66 help (3.4%), 1 by 0.1% or more, 0 by 1% or more
+   coordinated routing would save 2.29%; smallest change -0.1086%, median +0.0104%, largest +99.54%; 10 fall by less than the threshold
+   1423 closures add time (73.2%)
+   47 different effects among the 66 links that help
+   best closure 942-944 saves 0.1086%, or 4.7% of what coordination would save
+Chicago Sketch: 300 tested, 5 cut a trip off, 295 solved; 4 help (1.4%), 0 by 0.1% or more, 0 by 1% or more
+   coordinated routing would save 2.20%; smallest change -0.0177%, median +0.0263%, largest +0.84%; 0 fall by less than the threshold
+   286 closures add time (96.9%)
+   random sample of 2176 closable links: 95% interval for the share that helps 0.5% to 3.4%
+   4 different effects among the 4 links that help
+   best closure 903-543 saves 0.0177%, or 0.8% of what coordination would save
+Anaheim, best closure: 1.71 seconds per trip of 13.6 minutes
+all networks: 5413 tested, 75 cut a trip off, 171 help
+
+3. WHO LOSES when a closure helps (share of all trips, change above 0.1%)
+Anaheim: median 2.46% lose and 9.20% gain; nobody loses in 1 of 45; more lose than gain in 3
+   best closure: 8.0% lose, 21.9% gain, worst trip +55.7%
+Winnipeg: median 0.22% lose and 0.83% gain; nobody loses in 7 of 56; more lose than gain in 19
+   best closure: 12.9% lose, 23.7% gain, worst trip +9.3%
+Barcelona: median 0.26% lose and 2.71% gain; nobody loses in 11 of 66; more lose than gain in 6
+   best closure: 20.8% lose, 11.9% gain, worst trip +12.3%
+Chicago Sketch: median 1.09% lose and 1.49% gain; nobody loses in 0 of 4; more lose than gain in 0
+   best closure: 1.0% lose, 1.5% gain, worst trip +14.7%
+
+4. OTHER LEVELS OF DEMAND
+Sioux Falls: 0 of 0 closures that help at 1.0 help at all five levels; still help at 0.8: 0, 0.9: 0, 1.1: 0, 1.2: 0
+   0.8: 0 of 76 help, best +1.397%, coordination would save 4.66%
+   0.9: 0 of 76 help, best +2.098%, coordination would save 3.99%
+   1.1: 0 of 76 help, best +3.652%, coordination would save 2.33%
+   1.2: 0 of 76 help, best +4.424%, coordination would save 1.49%
+Anaheim: 5 of 45 closures that help at 1.0 help at all five levels; still help at 0.8: 18, 0.9: 24, 1.1: 31, 1.2: 24
+   0.8: 21 of 759 help, best -0.032%, coordination would save 0.65%
+   0.9: 28 of 759 help, best -0.065%, coordination would save 1.15%
+   1.1: 62 of 759 help, best -0.303%, coordination would save 2.26%
+   1.2: 62 of 759 help, best -0.230%, coordination would save 2.53%
+Winnipeg: 3 of 56 closures that help at 1.0 help at all five levels; still help at 0.8: 10, 0.9: 13, 1.1: 26, 1.2: 23
+   0.8: 12 of 297 help in a random sample, best -0.029%, coordination would save 2.19%
+   0.9: 8 of 297 help in a random sample, best -0.017%, coordination would save 2.88%
+   1.1: 30 of 297 help in a random sample, best -0.057%, coordination would save 4.78%
+   1.2: 16 of 297 help in a random sample, best -0.042%, coordination would save 5.39%
+Barcelona: 1 of 66 closures that help at 1.0 help at all five levels; still help at 0.8: 12, 0.9: 38, 1.1: 17, 1.2: 12
+   0.8: 9 of 298 help in a random sample, best -0.014%, coordination would save 1.34%
+   0.9: 11 of 298 help in a random sample, best -0.050%, coordination would save 1.74%
+   1.1: 6 of 298 help in a random sample, best -0.017%, coordination would save 2.70%
+   1.2: 6 of 298 help in a random sample, best -0.027%, coordination would save 3.28%
+Chicago Sketch: 1 of 4 closures that help at 1.0 help at all five levels; still help at 0.8: 2, 0.9: 1, 1.1: 3, 1.2: 3
+
+5. WRONG CAPACITIES (20 draws, 10%)
+Anaheim: 10 of the best 25 help in 18 or more draws
+   robust by the protocol, draws and every level of demand: 3; 199-306 -0.0446%; 375-376 -0.0363%; 203-359 -0.0287%
+   best closure 71-255: helps in 20 of 20, from -0.258% to -0.106%
+Winnipeg: 4 of the best 25 help in 18 or more draws
+   robust by the protocol, draws and every level of demand: 0
+   best closure 642-679: helps in 20 of 20, from -0.098% to -0.005%
+Barcelona: 1 of the best 25 help in 18 or more draws
+   robust by the protocol, draws and every level of demand: 1; 830-821 -0.0765%
+   best closure 942-944: helps in 14 of 20, from -0.132% to +0.105%
+Chicago Sketch: 1 of the best 4 help in 18 or more draws
+   robust by the protocol, draws and every level of demand: 1; 903-543 -0.0177%
+   best closure 903-543: helps in 20 of 20, from -0.020% to -0.002%
+
+6. PLACEBOS AND SOLVER ERROR
+Sioux Falls, coordinated routing: 0 of 76 closures help; smallest change +3.6e+00%
+Sioux Falls, largest difference between two starting points: 1.1e-06% in 25 closures; fall needed to count 1.0e-04%; worst gap 1e-09
+Anaheim, coordinated routing: 0 of 759 closures help; smallest change +0.0e+00%
+Anaheim, links without traffic: largest change 1.7e-08% in 25 closures
+Anaheim, best 5 closures checked without the C code: imbalance at a junction at most 1e-11 trips, gap at most 9e-10
+Anaheim, largest difference between two starting points: 3.2e-05% in 49 closures; fall needed to count 3.2e-04%; worst gap 1e-09
+Winnipeg, coordinated routing: 0 of 297 closures help; smallest change +0.0e+00%
+Winnipeg, links without traffic: largest change 1.3e-08% in 25 closures
+Winnipeg, best 5 closures checked without the C code: imbalance at a junction at most 2e-12 trips, gap at most 5e-10
+Winnipeg, largest difference between two starting points: 2.0e-06% in 50 closures; fall needed to count 1.0e-04%; worst gap 1e-09
+Barcelona, coordinated routing: 0 of 298 closures help; smallest change +0.0e+00%
+Barcelona, links without traffic: largest change 1.3e-06% in 25 closures
+Barcelona, best 5 closures checked without the C code: imbalance at a junction at most 3e-11 trips, gap at most 9e-10
+Barcelona, largest difference between two starting points: 9.5e-06% in 50 closures; fall needed to count 1.0e-04%; worst gap 1e-09
+Chicago Sketch, best 4 closures checked without the C code: imbalance at a junction at most 3e-10 trips, gap at most 5e-10
+Chicago Sketch, largest difference between two starting points: 3.2e-06% in 29 closures; fall needed to count 1.0e-04%; worst gap 1e-09
+
+7. BOTH DIRECTIONS OF A STREET
+Sioux Falls: 0 of 38 streets help (0.0%), best +5.5950%; 0 cut a trip off
+Anaheim: 12 of 216 streets help (5.6%), best -0.0432%; 12 cut a trip off
+Winnipeg: 16 of 957 streets help (1.7%), best -0.0081%; 12 cut a trip off
+Barcelona: 6 of 446 streets help (1.3%), best -0.0485%; 2 cut a trip off
+
+8. MANY CLOSURES AT ONCE (added after the protocol)
+Anaheim: 18 links closed together: -0.592%; 32.2% of trips lose, 50.6% gain, worst trip +63.8%; at other demand 0.8: +0.597%, 0.9: +0.019%, 1.1: -0.875%, 1.2: -0.867%
+Winnipeg: 19 links closed together: -0.113%; 21.1% of trips lose, 40.5% gain, worst trip +26.3%; at other demand 0.8: +0.088%, 0.9: +0.016%, 1.1: +0.004%, 1.2: -0.010%
+Barcelona: 17 links closed together: -0.389%; 31.0% of trips lose, 32.4% gain, worst trip +119.4%; at other demand 0.8: +0.046%, 0.9: -0.168%, 1.1: -0.122%, 1.2: -0.035%
+Chicago Sketch: 4 links closed together: -0.022%; 10.8% of trips lose, 13.3% gain, worst trip +29.1%; at other demand 0.8: -0.006%, 0.9: +0.001%, 1.1: -0.018%, 1.2: -0.052%
+
+9. STOPPING THE SOLVER EARLY (added after the protocol): closures that seem to lower total time by any amount
+Sioux Falls: 0 of 76 truly help; gap 0.001: 0 seem to, 0 of them right; gap 0.0001: 0 seem to, 0 of them right; gap 1e-05: 0 seem to, 0 of them right; gap 1e-06: 0 seem to, 0 of them right
+Anaheim: 16 of 300 truly help; gap 0.001: 32 seem to, 15 of them right; gap 0.0001: 28 seem to, 15 of them right; gap 1e-05: 24 seem to, 16 of them right; gap 1e-06: 21 seem to, 16 of them right
+Winnipeg: 12 of 300 truly help; gap 0.001: 144 seem to, 11 of them right; gap 0.0001: 38 seem to, 7 of them right; gap 1e-05: 50 seem to, 12 of them right; gap 1e-06: 15 seem to, 11 of them right
+Barcelona: 9 of 300 truly help; gap 0.001: 54 seem to, 4 of them right; gap 0.0001: 26 seem to, 5 of them right; gap 1e-05: 42 seem to, 7 of them right; gap 1e-06: 33 seem to, 8 of them right

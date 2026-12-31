@@ -1,0 +1,12 @@
+city,left_15min,left_30min,left_60min,left_90min,left_120min,left_if_not_by_car
+London,0.88,0.76,0.6,0.48,0.4,0.35
+Birmingham,0.81,0.67,0.49,0.38,0.36,0.32
+Manchester,0.81,0.69,0.54,0.45,0.4,0.36
+Leeds,0.87,0.72,0.55,0.49,0.47,0.33
+Sheffield,0.73,0.56,0.44,0.43,0.44,0.37
+Bristol,0.66,0.48,0.3,0.29,0.29,0.26
+Southampton-Portsmouth,0.75,0.58,0.47,0.44,0.44,0.44
+Nottingham-Derby,0.77,0.6,0.5,0.48,0.47,0.35
+Luton-Milton Keynes,0.88,0.78,0.68,0.61,0.56,0.51
+Minneapolis-Saint Paul,0.81,0.68,0.52,0.43,0.38,0.33
+Hong Kong,0.68,0.52,0.37,0.31,0.29,0.22
