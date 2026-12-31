@@ -7,8 +7,8 @@ EXP-02 with clearances for 0.9 m/s and compares them seed by seed. Network, trip
 150 s cycle stay the same. The people simulated on foot keep SUMO's usual pace: only the signal
 times change. This script never writes results/runs.csv.
 
-The network draws one crossing at S09 at a slant, 32.4 m long. It is about 14 m long on the map. The
-runs are repeated with that crossing timed for its length on the map, to show how much it matters.
+The network draws one crossing at S09 at a slant, 32.4 m long. Its line on OpenStreetMap is 14.2 m
+long. The runs are repeated with that crossing timed for 14.2 m, to show how much it matters.
 
 It also lists every crossing with its signal times, and the shortest cycle that fits at each signal
 for a range of walking speeds.
@@ -58,7 +58,7 @@ SAFETY = ("unfinished_measured", "uninserted_vehicles", "teleports", "collisions
 
 
 def load_topology(s09_mapped: bool = False) -> dict:
-    """The corridor's signals. `s09_mapped` gives S09's longest crossing its length on OpenStreetMap."""
+    """The corridor's signals. `s09_mapped` gives S09's longest crossing the length of its OpenStreetMap line."""
     topo = json.loads(TOPO_FILE.read_text(encoding="utf-8"))
     if s09_mapped:
         osm = ET.parse(OSM_FILE).getroot()
