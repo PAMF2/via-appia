@@ -11,15 +11,16 @@ places are metres along the avenue, measured on the centre line of the northboun
 
   seed            seed of the run that is drawn
   plans           experiment behind each plan: "together" (EXP-00) and "wave" (EXP-02)
-  cycle_s         length of the signal cycle
   axis_m          the two ends of the drawing: where northbound cars enter and leave
   standing_step_s seconds between two values of "standing"
   all_runs        change in mean time lost per trip, wave minus together, for each seed in
                   results/runs.csv: cars, and buses of the busway (route 196 is not in them)
   directions      "nb" is toward Centro, "sb" toward São Bernardo. For each one:
-    signals       stop lines, in the order vehicles meet them: the signal, who it is for ("car" or
-                  "bus" for the busway), the road edge that ends there, the place, and the red of
-                  each plan as [start, end) in one cycle. An end above cycle_s runs into the next one.
+    signals       stop lines, in the order vehicles meet them: the signal (S01 to S09, or its id in
+                  the road network if it is not one of the nine), who it is for ("car" or "bus" for
+                  the busway), the road edge that ends there, the place, the length of its cycle, and
+                  the red of each plan as [start, end) in one cycle. An end above cycle_s runs into
+                  the next one.
     standing      vehicles standing still every standing_step_s from 07:00 to 08:00, by plan
     trips         counts and medians over whole trips that start from 07:00 to 08:00, from SUMO's
                   trip summary. "car" includes cars that turn off, "bus" includes route 196.
@@ -67,7 +68,6 @@ sys.path.insert(0, str(ROOT))
 from src import run_experiments  # noqa: E402
 from src.demand import MEASURE_START_S, MEASURE_WINDOW_S  # noqa: E402
 from src.run_experiments import EXPERIMENTS, GTFS_FILE, NET_FILE, RESULTS_DIR, SIM_END_S, TOPO_FILE  # noqa: E402
-from src.signals import CYCLE_S  # noqa: E402
 
 SEED = 42  # The first of the study's 20 seeds
 PLANS = {"together": "EXP-00", "wave": "EXP-02"}
@@ -169,42 +169,57 @@ def read_avenue() -> tuple[dict, sumolib.net.Net, Axis, list[int]]:
 
 
 def stop_lines(net, topo: dict, axis: Axis, direction: str, user: str) -> list[dict]:
-    """The stop lines that cars or busway buses meet, with the signal links of the way ahead."""
-    signal = {t["tls_id"]: f"S{i:02d}" for i, t in enumerate(topo["corridor_tls"], 1)}
+    """Every stop line that cars or busway buses meet, with the signal links of the way ahead."""
+    nine = {t["tls_id"]: f"S{i:02d}" for i, t in enumerate(topo["corridor_tls"], 1)}
     edges = topo[SPINES[direction][user]]
     found = []
     for edge, following in zip(edges, edges[1:]):
-        ahead = net.getEdge(edge).getOutgoing().get(net.getEdge(following), [])
-        links = sorted(c.getTLLinkIndex() for c in ahead if c.getTLSID() in signal)
-        if not links:
+        ahead = [c for c in net.getEdge(edge).getOutgoing().get(net.getEdge(following), []) if c.getTLSID()]
+        if not ahead:
             continue
-        tls = next(c.getTLSID() for c in ahead if c.getTLSID() in signal)
+        tls, links = ahead[0].getTLSID(), sorted(c.getTLLinkIndex() for c in ahead)
         at = axis.metres(*net.getEdge(edge).getShape()[-1][:2])
         # Joined junctions have pockets a few metres long. Keep the line that drivers meet first.
         if any(f["tls"] == tls and abs(f["at"] - at) < 60.0 for f in found):
             continue
-        found.append({"tls": tls, "links": links, "id": signal[tls], "for": user, "edge": edge, "at": at})
+        found.append({"tls": tls, "links": links, "id": nine.get(tls, tls), "for": user, "edge": edge, "at": at})
     return found
 
 
-def red_in_cycle(program: Path, tls: str, links: list[int]) -> list[float]:
-    """[start, end) of the time in one cycle, counted from 07:00, when no link is green or yellow."""
-    logic = next(e for e in ET.parse(program).getroot() if e.get("id") == tls)
-    ends = list(accumulate((float(p.get("duration")) for p in logic), initial=float(logic.get("offset"))))
+def signal_programs(raw: Path, plan: str) -> dict[str, ET.Element]:
+    """The program of every signal in a run: the plan's own, or the one in the road network."""
+    files = NET_FILE, run_dir(raw, plan) / "tls.add.xml"
+    return {e.get("id"): e for f in files for e in ET.parse(f).getroot().iter("tlLogic")}
+
+
+def red_in_cycle(program: ET.Element, links: list[int]) -> tuple[float, list[float]]:
+    """Length of the cycle, and [start, end) of its red counted from 07:00: no link is green or yellow."""
+    ends = list(accumulate((float(p.get("duration")) for p in program), initial=float(program.get("offset"))))
+    cycle = ends[-1] - ends[0]
     reds = []
-    for phase, start, end in zip(logic, ends, ends[1:]):
+    for phase, start, end in zip(program, ends, ends[1:]):
         if not all(phase.get("state")[k] in "rR" for k in links):
             continue
         if reds and abs(reds[-1][1] - start) < 1e-6:
             reds[-1][1] = end
         else:
             reds.append([start, end])
-    if len(reds) == 2 and abs(reds[1][1] - reds[0][0] - CYCLE_S) < 1e-6:  # One red across the end of the cycle
+    if len(reds) == 2 and abs(reds[1][1] - reds[0][0] - cycle) < 1e-6:  # One red across the end of the cycle
         reds = [[reds[1][0], reds[1][1] + reds[0][1] - reds[0][0]]]
     if len(reds) != 1:
-        raise ValueError(f"{tls} has {len(reds)} reds in one cycle and the page draws one")
-    start = (reds[0][0] - MEASURE_START_S) % CYCLE_S
-    return [round(start, 1), round(start + reds[0][1] - reds[0][0], 1)]
+        raise ValueError(f"{program.get('id')} has {len(reds)} reds in one cycle and the page draws one")
+    start = (reds[0][0] - MEASURE_START_S) % cycle
+    return round(cycle, 1), [round(start, 1), round(start + reds[0][1] - reds[0][0], 1)]
+
+
+def read_signal(stop_line: dict, programs: dict[str, dict[str, ET.Element]]) -> dict:
+    cycles, reds = zip(*(red_in_cycle(programs[p][stop_line["tls"]], stop_line["links"]) for p in PLANS))
+    if len(set(cycles)) > 1:
+        raise ValueError(f"{stop_line['id']} has cycles of {cycles} s and the page moves reds within one length")
+    return {
+        "id": stop_line["id"], "for": stop_line["for"], "edge": stop_line["edge"], "at_m": round(stop_line["at"]),
+        "cycle_s": cycles[0], "red_s": dict(zip(PLANS, reds)),
+    }
 
 
 # --- Vehicles -------------------------------------------------------------------------------------
@@ -344,14 +359,11 @@ def build_directions(raw: Path) -> dict:
         p: {t.get("id"): t for t in ET.parse(run_dir(raw, p) / "tripinfo.xml").getroot().iter("tripinfo")}
         for p in PLANS
     }
+    programs = {p: signal_programs(raw, p) for p in PLANS}
     out = {}
     for direction in SPINES:
         signals = [
-            {
-                "id": s["id"], "for": s["for"], "edge": s["edge"], "at_m": round(s["at"]),
-                "red_s": {p: red_in_cycle(run_dir(raw, p) / "tls.add.xml", s["tls"], s["links"]) for p in PLANS},
-            }
-            for user in ("car", "bus") for s in stop_lines(net, topo, axis, direction, user)
+            read_signal(s, programs) for user in ("car", "bus") for s in stop_lines(net, topo, axis, direction, user)
         ]
         standing = {p: [0] * (MEASURE_WINDOW_S // STANDING_STEP_S + 1) for p in PLANS}
         for p in PLANS:
@@ -420,7 +432,6 @@ def web_payload(raw: Path) -> str:
     data = {
         "seed": SEED,
         "plans": PLANS,
-        "cycle_s": CYCLE_S,
         "axis_m": read_avenue()[3],
         "standing_step_s": STANDING_STEP_S,
         "all_runs": compare_all_runs(),

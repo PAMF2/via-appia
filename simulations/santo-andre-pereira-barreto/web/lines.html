@@ -238,7 +238,6 @@
   const DATA = window.LINES_DATA;                 // scripts/export_trajectories.py says what each field is
   const $ = (id) => document.getElementById(id);
   const PLANS = ["together", "wave"];
-  const CYCLE = DATA.cycle_s;
   const [Y0, Y1] = DATA.axis_m;
   const LAST = 3900;                              // the drawing ends at 08:05
   // Buses teal, cars slate and red for red lights and standing vehicles, as in web/index.html.
@@ -283,6 +282,7 @@
       limits: (nb, sb) => [
         `"All together" is the study's reference plan ${DATA.plans.together}. "Green wave" is ${DATA.plans.wave}, planned for 40 km/h toward Centro. Red and green last as long in both, and only their start moves. The study does not know Santo André's plan of today.`,
         `Both runs have the same trips. A light appears where that direction has a stop line: ${nb} of the nine toward Centro and ${sb} toward São Bernardo.`,
+        "Buses also stop at two crosswalk lights on the busway, near Caminho do Pilar and near Rua Airó. These are drawn as thin lines too. They are not among the nine, and they keep the same 90 s cycle in both runs.",
         "Cars that turn off the avenue are counted. Cars from side streets are drawn where they use the avenue and are not counted. Side streets, their queues and people on foot are not drawn, so this page does not show how the wave changes things for them.",
         "Standing still means under 0.1 m/s. Boarding at a station does not count, and stops less than 30 m apart count as one place. Bus times include the stretch south of Av. Lauro Gomes. The comparison with the other runs leaves out bus line 196, which runs among the cars.",
         "Lines stay within 3 m of the simulated positions. While the red bars slide to the green wave, the lines in between are interpolated, not simulated.",
@@ -322,6 +322,7 @@
       limits: (nb, sb) => [
         `"Todos juntos" é o plano de referência ${DATA.plans.together} do estudo. "Onda verde" é o ${DATA.plans.wave}, planejado para 40 km/h no sentido Centro. O vermelho e o verde duram o mesmo nos dois, e só o início muda. O estudo não conhece o plano atual de Santo André.`,
         `As duas rodadas têm as mesmas viagens. Um semáforo aparece onde aquele sentido tem linha de parada: ${nb} dos nove no sentido Centro e ${sb} no sentido São Bernardo.`,
+        "Os ônibus também param em dois semáforos de travessia no corredor, perto da Caminho do Pilar e perto da Rua Airó. Eles também aparecem como linhas finas. Não estão entre os nove e mantêm o mesmo ciclo de 90 s nas duas rodadas.",
         "Carros que saem da avenida entram na conta. Carros de ruas laterais aparecem onde usam a avenida, mas não entram na conta. Ruas laterais, suas filas e pedestres não aparecem, então esta página não mostra o que a onda muda para eles.",
         "Parado significa abaixo de 0,1 m/s. O embarque na estação não conta, e paradas a menos de 30 m uma da outra contam como um só lugar. O tempo dos ônibus inclui o trecho ao sul da Av. Lauro Gomes. A comparação com as outras rodadas deixa de fora a linha 196, que anda entre os carros.",
         "As linhas ficam a no máximo 3 m das posições simuladas. Enquanto as barras vermelhas deslizam para a onda verde, as linhas intermediárias são interpoladas, não simuladas.",
@@ -472,9 +473,9 @@
     ctx.fillStyle = C.stop;
     for (const s of D().signals) {
       const a = s.red_s.together[0], len = s.red_s.together[1] - a;
-      const move = ((s.red_s.wave[0] - a + CYCLE * 1.5) % CYCLE) - CYCLE / 2;     // the shorter way round the cycle
-      const from = a + move * k, y = Yp(s.y, i);
-      for (let t = from + CYCLE * Math.floor((st.start - from - len) / CYCLE); t < st.start + st.span; t += CYCLE) {
+      const cycle = s.cycle_s, move = ((s.red_s.wave[0] - a + cycle * 1.5) % cycle) - cycle / 2;     // the shorter way round the cycle
+      const from = a + move * k, y = Yp(s.at_m, i);
+      for (let t = from + cycle * Math.floor((st.start - from - len) / cycle); t < st.start + st.span; t += cycle) {
         const x0 = Math.max(X(t), G.left), x1 = Math.min(X(t + len), G.right);
         if (x1 <= x0) continue;
         if (s.for === "car") ctx.fillRect(x0, y - 2, x1 - x0, 4);
@@ -572,6 +573,7 @@
         const all = new Path2D(); all.addPath(own[0]); all.addPath(own[1]);
         ctx.lineJoin = "round"; ctx.lineCap = "round";
         ctx.strokeStyle = "#fff"; ctx.lineWidth = 9; ctx.stroke(all);
+        lights(ctx, i);                            // again, so that the light it waits for stays in sight
         ctx.lineWidth = 4; ctx.strokeStyle = v.wide ? C.busFollowed : C.ink; ctx.stroke(own[0]);
         ctx.strokeStyle = C.stop; ctx.lineWidth = 5; ctx.stroke(own[1]);
       }

@@ -109,8 +109,8 @@ def sumo(tmp_path_factory) -> dict:
 
 def links_at(signal: dict, direction: str) -> tuple[str, list[int]]:
     """The signal links of the movement that a red bar stands for, from the road network."""
-    number = int(signal["id"][1:])
-    tls_id = TOPO["corridor_tls"][number - 1]["tls_id"]
+    named = re.fullmatch(r"S(\d\d)", signal["id"])
+    tls_id = TOPO["corridor_tls"][int(named[1]) - 1]["tls_id"] if named else signal["id"]
     route = TOPO[SPINES[direction][signal["for"] == "bus"]]
     following = route[route.index(signal["edge"]) + 1]
     return tls_id, [
@@ -122,7 +122,7 @@ def links_at(signal: dict, direction: str) -> tuple[str, list[int]]:
 def is_red(signal: dict, plan: str, step: float) -> bool:
     """Is the bar red in this step? SUMO moves in steps of 1 s and applies a change at the start of the step it falls in."""
     start, end = signal["red_s"][plan]
-    return (step + 0.99 - start) % DATA["cycle_s"] < end - start
+    return (step + 0.99 - start) % signal["cycle_s"] < end - start
 
 
 # --- The whole hour, from the committed file -------------------------------------------------------
@@ -207,7 +207,7 @@ def test_no_drawn_line_passes_through_a_red_bar():
                         start, end = signal["red_s"][plan]
                         side = [sign * (y - signal["at_m"]) for _, y, _ in line]
                         in_all += min(side) < -4 and max(side) > 4
-                        red = start + shift_s - DATA["cycle_s"]
+                        red = start + shift_s - signal["cycle_s"]
                         while red < line[-1][0]:
                             # From the last step before the red to its last step. Lines are within
                             # 3 m of SUMO's positions, and two roundings add up to 1 m.
@@ -215,7 +215,7 @@ def test_no_drawn_line_passes_through_a_red_bar():
                             after = place(line, floor(red + end - start + 1e-6) - 1)
                             if before is not None and after is not None:
                                 on_red += sign * (before - signal["at_m"]) < -4 and sign * (after - signal["at_m"]) > 4
-                            red += DATA["cycle_s"]
+                            red += signal["cycle_s"]
         return on_red, in_all
 
     on_red, in_all = passes(0)
@@ -242,12 +242,21 @@ def test_trip_times_equal_the_trip_summary(sumo, plan):
 
 @pytest.mark.parametrize("plan", PLANS)
 def test_red_bars_equal_the_signal_states(sumo, tmp_path, plan):
-    active = [t["tls_id"] for t in TOPO["corridor_tls"] if t["is_active_signal"]]
+    """Every light on the four paths has its bar, and every bar is red when its light is."""
+    met = {
+        (d, user, c["tl"]) for d, names in SPINES.items() for user, name in zip(("car", "bus"), names)
+        for c in LINKS if (c["from"], c["to"]) in zip(TOPO[name], TOPO[name][1:])
+    }
+    bars = [(d, s) for d in SPINES for s in DATA["directions"][d]["signals"]]
+    assert {(d, s["for"], links_at(s, d)[0]) for d, s in bars} == met
+    active = {tls_id for _, _, tls_id in met}
+    assert active >= {t["tls_id"] for t in TOPO["corridor_tls"] if t["is_active_signal"]}
+
     recorder = tmp_path / "record.add.xml"
     recorder.write_text("<additional>" + "".join(
         f'<timedEvent type="SaveTLSStates" source="{i}" dest="{tmp_path}/states.xml"/>' for i in active
     ) + "</additional>", encoding="utf-8")
-    until = MEASURE_START_S + 2 * int(DATA["cycle_s"])
+    until = MEASURE_START_S + 2 * int(max(s["cycle_s"] for _, s in bars))
     subprocess.run([
         "sumo", "--net-file", str(NET_FILE), "--additional-files", f"{sumo[plan]['program']},{recorder}",
         "--begin", "0", "--end", str(until), "--no-step-log", "true", "--no-warnings", "true",
@@ -256,9 +265,6 @@ def test_red_bars_equal_the_signal_states(sumo, tmp_path, plan):
     for s in ET.parse(tmp_path / "states.xml").getroot().iter("tlsState"):
         states[s.get("id")][int(float(s.get("time"))) - MEASURE_START_S] = s.get("state")
 
-    bars = [(d, s) for d in SPINES for s in DATA["directions"][d]["signals"]]
-    assert {(d, s["for"]) for d, s in bars} == {(d, u) for d in SPINES for u in ("car", "bus")}
-    assert {s["id"] for _, s in bars} == {f"S{k:02d}" for k in range(1, 10)}
     for direction, signal in bars:
         tls_id, links = links_at(signal, direction)
         assert links
