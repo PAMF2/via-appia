@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 import traci
 
+from scripts import walking_speed
 from scripts.walking_speed import (
     CYCLE_S,
     RUNS_CSV,
@@ -224,6 +225,20 @@ def test_published_runs_repeat_and_nothing_is_out_of_date():
                 assert total["change_s"] == pytest.approx(sum(parts), abs=0.011)
 
 
+def assert_cycle(plans: ET.Element, cycle: float) -> None:
+    for plan in plans:
+        assert sum(float(p.get("duration")) for p in plan) == pytest.approx(cycle), plan.get("id")
+
+
+def flashing_red_s(plans: ET.Element, tls: dict) -> str:
+    """Flashing red of the longest crossing at one signal, as written in the plan SUMO reads."""
+    link = int(max(tls["crossing_lengths_m"], key=tls["crossing_lengths_m"].get))
+    phases = plans.findall(f"tlLogic[@id='{tls['tls_id']}']/phase")
+    after = max(i for i, p in enumerate(phases) if p.get("state")[link] == "G") + 1
+    assert phases[after].get("state")[link] == "r"
+    return phases[after].get("duration")
+
+
 @pytest.mark.parametrize(("asked", "cycle", "flashing_red"), [
     ({}, 150.0, "13.0"),
     ({"ped_walk_speed_ms": 1.0}, 150.0, "14.0"),
@@ -239,16 +254,32 @@ def test_a_run_gives_sumo_the_plan_it_asks_for(tmp_path, monkeypatch, asked, cyc
     spec = replace(run_experiments.EXPERIMENTS[0], **asked)
     run_experiments.run_single(spec, 42, topo, gtfs)
 
-    s07 = topo["corridor_tls"][6]
-    (link,) = s07["ped_links"]
     plans = ET.parse(tmp_path / "EXP-00_seed42" / "tls.add.xml").getroot()
     assert len(plans) == len(topo["corridor_tls"])
-    for plan in plans:
-        assert sum(float(p.get("duration")) for p in plan) == pytest.approx(cycle), plan.get("id")
-    phases = plans.findall(f"tlLogic[@id='{s07['tls_id']}']/phase")
-    walk = next(i for i, p in enumerate(phases) if p.get("state")[link] == "G")
-    assert phases[walk + 1].get("state")[link] == "r"
-    assert phases[walk + 1].get("duration") == flashing_red
+    assert_cycle(plans, cycle)
+    assert flashing_red_s(plans, topo["corridor_tls"][6]) == flashing_red
+
+
+@pytest.mark.parametrize(("job", "cycle", "s07_red", "s09_red", "green_wave"), [
+    (("drawn", "EXP-02", 1.1, 155.0), 155.0, "13.0", "30.0", True),
+    (("mapped", "EXP-00", 0.9, 155.0), 155.0, "16.0", "16.0", False),
+])
+def test_a_job_simulates_the_plan_its_row_names(tmp_path, monkeypatch, job, cycle, s07_red, s09_red, green_wave):
+    # The long crossing at S09 takes 32.4 m / 1.1 m/s = 29.5 s as drawn and 14.2 m / 0.9 m/s = 15.8 s
+    # on the map. Without a green wave every signal starts at 0 s.
+    monkeypatch.setattr(run_experiments, "RAW_RUNS_DIR", tmp_path)
+    monkeypatch.setattr(run_experiments, "SIM_END_S", 1)
+    row = walking_speed._job((*job, 43, None))
+    named = [row[k] for k in ("s09_crossing", "exp_id", "ped_walk_speed_ms", "cycle_s", "seed")]
+    assert named == [*job, 43]
+
+    (plan_file,) = tmp_path.glob("*_seed43/tls.add.xml")
+    plans = ET.parse(plan_file).getroot()
+    signals = load_topology()["corridor_tls"]
+    assert_cycle(plans, cycle)
+    assert flashing_red_s(plans, signals[6]) == s07_red
+    assert flashing_red_s(plans, signals[8]) == s09_red
+    assert any(float(p.get("offset")) > 0 for p in plans) == green_wave
 
 
 @pytest.mark.parametrize(("speed", "cycle"), [(1.1, CYCLE_S), (0.9, 155.0)])
