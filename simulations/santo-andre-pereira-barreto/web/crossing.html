@@ -232,16 +232,19 @@
   }
   const longest = Math.max(...Object.values(tightest).map((c) => c.length_m));
   const safePace = Math.max(...DATA.crossings.map((c) => c.slowest_safe_pace_ms));
+  const safePaceWithReaction = Math.ceil(Math.max(...DATA.crossings.map((c) => c.length_m / (c.cross_traffic_after_walk_s - 1))) * 100) / 100;
+  // Every crossing of the avenue covers one of its two carriageways.
+  const AVENUE = "Avenida Pereira Barreto";
 
   const COPY = {
     en: {
       title: "Crossing Av. Pereira Barreto at a slower pace",
-      lead: () => `This study times its crossings for people who walk at 1.1 m/s. In ${link("study", "a São Paulo survey of 1,191 people aged 60 or over")}, 95.7% walked more slowly than that. At ${n(safePace, 2)} m/s or faster, even someone who steps off at the last moment is across before cross traffic gets green. What runs out first is their own signal.`,
-      note: "These are the study's simulated signal plans, not the timings on the street. Crossing lengths come from the simulated road network.",
+      lead: () => `This study times its crossings for people who walk at 1.1 m/s. In ${link("study", "a 2010 São Paulo survey of 1,191 people aged 60 or over")}, 95.7% walked more slowly than that. The pedestrian signal runs out first. At ${n(safePace, 2)} m/s or faster, even someone who steps off at the last moment is across before cross traffic gets green. The survey abstract does not say how many were below ${n(safePace, 2)} m/s.`,
+      note: "These are the study's simulated signal plans, not the timings on the street. Crossing lengths come from the simulated road network, where each crossing of the avenue covers only part of the way over.",
       pace: "Walking pace", signal: "Signal",
       paces: [[0.75, "average at 60 or over"], [0.9, "tested below"], [1.1, "this study"], [1.2, "national manual"]],
       places: { S01: "Av. Ramiro Colleoni", S03: "Rua Airó", S04: "between blocks", S05: "Av. Gilda", S06: "Rua Mairinque", S07: "Rua Ibirá", S08: "Rua Caminho do Pilar", S09: "Av. Lauro Gomes" },
-      place: (s, where, c) => `${s}, ${where}: crossing ${c.streets.join(" and ")}, ${n(c.length_m, 1)} m`,
+      place: (s, where, c) => `${s}, ${where}: crossing ${c.streets.map((x) => (x === AVENUE ? `one side of ${x}` : x)).join(" plus ")}, ${n(c.length_m, 1)} m`,
       late: "Steps off as the walk signal ends", early: "Steps off as the walk signal starts",
       inTime: "Across before the flashing red ends.",
       before: (m, s) => `${m} m to go when the flashing red ends. Across ${s} s before cross traffic gets green.`,
@@ -256,32 +259,32 @@
       toGo: (m) => `${m} m to go`,
       caption: "Across: the road, to scale. Down: time, one dot per second.",
       costTitle: "What it costs the avenue to give more time",
-      costSub: "We timed every crossing for 0.9 m/s instead of 1.1 and ran the same rush hour with 20 seeds. The cycle stayed at 150 s. Each figure is the extra time lost per trip, or waited on foot, with a 95% interval.",
+      costSub: "We timed every crossing for 0.9 m/s instead of 1.1 and ran the same rush hour with 20 seeds. In the survey, 69.7% walked more slowly than 0.9 m/s too. The cycle stayed at 150 s. Each figure is the extra time lost per trip, or waited on foot, with a 95% interval. The test measures delay, not safety.",
       costRows: { car: "Each car", bus_passenger: "Each bus passenger", pedestrian_wait: "Each person on foot" },
       costCols: ["", "All signals start together", "Green wave"],
       costCell: (d) => `${n(d.base_s, 0)} to ${n(d.base_s + d.change_s, 0)} s`, unclear: "no clear change",
       cycleTitle: "Where the plan stops fitting",
-      costNote: (m, map, car, bus) => `One crossing at S09 is drawn at a slant in the simulation, ${m} m long. On OpenStreetMap it is ${map} m. When we time it for the map, each car loses ${car[0]} s more with all signals starting together and ${car[1]} s more on the green wave. Each bus passenger loses ${bus[0]} and ${bus[1]} s.`,
-      cycleSub: (s) => `Shortest cycle, in seconds, if every crossing at the signal is timed for this pace. The plan has 150 s. The slanted crossing inflates the S09 row: timed for the map, S09 needs ${s} s at 0.7 m/s.`,
+      costNote: (m, map, car, bus) => `The simulation draws one crossing at S09 at a slant, ${m} m long. Its line on OpenStreetMap is ${map} m long. When we time it for ${map} m, each car loses ${car[0]} s more with all signals starting together and ${car[1]} s more on the green wave. Each bus passenger loses ${bus[0]} and ${bus[1]} s.`,
+      cycleSub: (map, s) => `Shortest cycle, in seconds, if every crossing at the signal is timed for this pace. The plan has 150 s. The slanted crossing inflates the S09 row: timed for ${map} m, S09 needs ${s} s at 0.7 m/s.`,
       over: "too long", none: "no crossing on the map",
       moreTitle: `All ${DATA.crossings.length} crossings, sources and limits`,
       cols: ["Signal", "Street crossed", "Length", "Walk signal", "Flashing red", "Cross traffic starts, after the walk signal", "Slowest pace that is across in time"],
       limits: () => [
         `The São Paulo survey measured walking speed in a physical test in 2010, not at a crossing. The average, 2.7 km/h, comes from ${link("average", "the research agency's report")}.`,
-        `Brazil's ${link("manual", "signal manual (Volume V, 2022, page 78)")} usually takes 1.2 m/s plus 1 s to react. Where people with reduced mobility cross often, or people are seen to walk more slowly, it asks for values measured on site. The study uses 1.1 m/s and no reaction time, so anyone who reacts late has less margin than shown.`,
-        "Wide avenues are split into several crossings with islands between them. Each one is counted on its own, and people may wait on the island for the next signal.",
+        `Brazil's ${link("manual", "signal manual (Volume V, 2022, page 78)")} usually takes 1.2 m/s plus 1 s to react. Where people with reduced mobility cross often, or people are seen to walk more slowly, it asks for values measured on site. The study uses 1.1 m/s and no reaction time. With that 1 s, the ${n(safePace, 2)} m/s at the top of this page becomes ${n(safePaceWithReaction, 2)} m/s.`,
+        `Each crossing is counted on its own. At S01, S05, S06 and S09 the parts of the avenue get their walk signals at different times, so the whole way over takes more than one. At S07 the simulation stops after ${n(tightest.S07.length_m, 1)} m, but the marked crossing on OpenStreetMap goes on over the other side of the avenue.`,
         "Car and pedestrian volumes, signal timings and bus occupancy are assumptions. Bus passengers are weighted at 70 per northbound trunk bus, 40 southbound and 35 on other buses. The people simulated on foot keep the simulator's usual pace.",
         `Road map: © ${link("map", "OpenStreetMap contributors")}. Bus timetable: ARTESP.`
       ]
     },
     pt: {
       title: "Atravessar a Av. Pereira Barreto num passo mais lento",
-      lead: () => `Este estudo calcula as travessias para quem anda a 1,1 m/s. Numa ${link("study", "pesquisa em São Paulo com 1.191 pessoas de 60 anos ou mais")}, 95,7% andaram mais devagar que isso. A ${n(safePace, 2)} m/s ou mais, até quem começa no último instante termina antes de abrir o verde dos carros. O que acaba primeiro é o sinal do pedestre.`,
-      note: "São os planos simulados do estudo, não os tempos dos semáforos na rua. O comprimento das travessias vem da rede viária simulada.",
+      lead: () => `Este estudo calcula as travessias para quem anda a 1,1 m/s. Numa ${link("study", "pesquisa de 2010 em São Paulo com 1.191 pessoas de 60 anos ou mais")}, 95,7% andaram mais devagar que isso. O sinal do pedestre acaba primeiro. A ${n(safePace, 2)} m/s ou mais, até quem começa no último instante termina antes de abrir o verde dos carros que cruzam. O resumo da pesquisa não diz quantas ficaram abaixo de ${n(safePace, 2)} m/s.`,
+      note: "São os planos simulados do estudo, não os tempos dos semáforos na rua. O comprimento das travessias vem da rede viária simulada, em que cada travessia da avenida cobre só uma parte do caminho até o outro lado.",
       pace: "Passo", signal: "Semáforo",
       paces: [[0.75, "média aos 60 ou mais"], [0.9, "testado abaixo"], [1.1, "este estudo"], [1.2, "manual nacional"]],
       places: { S01: "Av. Ramiro Colleoni", S03: "Rua Airó", S04: "meio de quadra", S05: "Av. Gilda", S06: "Rua Mairinque", S07: "Rua Ibirá", S08: "Rua Caminho do Pilar", S09: "Av. Lauro Gomes" },
-      place: (s, where, c) => `${s}, ${where}: atravessar ${c.streets.join(" e ")}, ${n(c.length_m, 1)} m`,
+      place: (s, where, c) => `${s}, ${where}: atravessar ${c.streets.map((x) => (x === AVENUE ? `um lado da ${x}` : `${/^(Avenida|Rua)/.test(x) ? "a" : "o"} ${x}`)).join(" mais ")}, ${n(c.length_m, 1)} m`,
       late: "Começa quando o verde do pedestre acaba", early: "Começa quando o verde do pedestre abre",
       inTime: "Termina antes do fim do vermelho piscante.",
       before: (m, s) => `Faltam ${m} m quando o vermelho piscante acaba. Termina ${s} s antes de abrir o verde dos carros.`,
@@ -296,20 +299,20 @@
       toGo: (m) => `faltam ${m} m`,
       caption: "Na horizontal, a rua em escala. Para baixo, o tempo: um ponto por segundo.",
       costTitle: "Quanto custa à avenida dar mais tempo",
-      costSub: "Calculamos todas as travessias para 0,9 m/s em vez de 1,1 e repetimos a mesma hora de pico com 20 sementes. O ciclo continuou em 150 s. Cada valor é o tempo a mais perdido por viagem, ou esperado a pé, com intervalo de 95%.",
+      costSub: "Calculamos todas as travessias para 0,9 m/s em vez de 1,1 e repetimos a mesma hora de pico com 20 sementes. Na pesquisa, 69,7% também andaram mais devagar que 0,9 m/s. O ciclo continuou em 150 s. Cada valor é o tempo a mais perdido por viagem, ou esperado a pé, com intervalo de 95%. O teste mede atraso, não segurança.",
       costRows: { car: "Cada carro", bus_passenger: "Cada passageiro de ônibus", pedestrian_wait: "Cada pessoa a pé" },
       costCols: ["", "Todos os sinais abrem juntos", "Onda verde"],
       costCell: (d) => `de ${n(d.base_s, 0)} a ${n(d.base_s + d.change_s, 0)} s`, unclear: "sem mudança clara",
       cycleTitle: "Onde o plano deixa de caber",
-      costNote: (m, map, car, bus) => `A simulação traça uma travessia do S09 na diagonal, com ${m} m. No OpenStreetMap ela tem ${map} m. Quando usamos o comprimento do mapa, cada carro perde ${car[0]} s a mais com todos os sinais abrindo juntos e ${car[1]} s a mais na onda verde. Cada passageiro de ônibus perde ${bus[0]} e ${bus[1]} s.`,
-      cycleSub: (s) => `Menor ciclo possível, em segundos, se todas as travessias do semáforo forem calculadas para esse passo. O plano tem 150 s. A travessia na diagonal aumenta a linha do S09: com o comprimento do mapa, o S09 precisa de ${s} s a 0,7 m/s.`,
+      costNote: (m, map, car, bus) => `A simulação traça uma travessia do S09 na diagonal, com ${m} m. No OpenStreetMap, a linha dela tem ${map} m. Quando calculamos para ${map} m, cada carro perde ${car[0]} s a mais com todos os sinais abrindo juntos e ${car[1]} s a mais na onda verde. Cada passageiro de ônibus perde ${bus[0]} e ${bus[1]} s.`,
+      cycleSub: (map, s) => `Menor ciclo possível, em segundos, se todas as travessias do semáforo forem calculadas para esse passo. O plano tem 150 s. A travessia na diagonal aumenta a linha do S09: calculado para ${map} m, o S09 precisa de ${s} s a 0,7 m/s.`,
       over: "não cabe", none: "sem travessia no mapa",
       moreTitle: `As ${DATA.crossings.length} travessias, fontes e limites`,
       cols: ["Semáforo", "Via atravessada", "Comprimento", "Verde do pedestre", "Vermelho piscante", "Verde dos carros, depois do verde do pedestre", "Passo mais lento que termina a tempo"],
       limits: () => [
         `A pesquisa em São Paulo mediu a velocidade num teste físico em 2010, não numa travessia. A média, 2,7 km/h, vem da ${link("average", "reportagem da agência de pesquisa")}.`,
-        `O ${link("manual", "manual brasileiro de semáforos (Volume V, 2022, página 78)")} costuma adotar 1,2 m/s mais 1 s de reação. Onde pessoas com mobilidade reduzida atravessam com frequência, ou onde se observam passos mais lentos, ele pede valores medidos no local. O estudo usa 1,1 m/s sem tempo de reação, então quem demora a reagir tem menos folga do que a figura mostra.`,
-        "Avenidas largas são divididas em várias travessias, com ilhas entre elas. Cada uma é contada separadamente, e a pessoa pode esperar na ilha pelo sinal seguinte.",
+        `O ${link("manual", "manual brasileiro de semáforos (Volume V, 2022, página 78)")} costuma adotar 1,2 m/s mais 1 s de reação. Onde pessoas com mobilidade reduzida atravessam com frequência, ou onde se observam passos mais lentos, ele pede valores medidos no local. O estudo usa 1,1 m/s sem tempo de reação. Com esse 1 s, os ${n(safePace, 2)} m/s do alto da página passam a ${n(safePaceWithReaction, 2)} m/s.`,
+        `Cada travessia é contada separadamente. No S01, S05, S06 e S09, as partes da avenida abrem para o pedestre em momentos diferentes, então o caminho todo exige mais de um sinal. No S07 a simulação para em ${n(tightest.S07.length_m, 1)} m, mas a faixa marcada no OpenStreetMap continua pelo outro lado da avenida.`,
         "Volumes de carros e pedestres, tempos dos semáforos e lotação dos ônibus são suposições. O peso é de 70 passageiros por ônibus do corredor no sentido Centro, 40 no sentido oposto e 35 nos demais. As pessoas simuladas a pé mantêm o passo usual do simulador.",
         `Mapa: © ${link("map", "colaboradores do OpenStreetMap")}. Horários de ônibus: ARTESP.`
       ]
@@ -494,8 +497,9 @@
     for (const id of ["costTitle", "costSub", "cycleTitle", "moreTitle"]) $(id).textContent = T[id];
     const s09 = DATA.s09_as_mapped;
     const lost = (who) => ["EXP-00", "EXP-02"].map((p) => n(s09.cost[p][who].change_s, 0));
-    $("costNote").textContent = T.costNote(n(s09.drawn_m, 1), n(s09.mapped_m, 1), lost("car"), lost("bus_passenger"));
-    $("cycleSub").textContent = T.cycleSub(short(s09.shortest_cycle_s[DATA.shortest_cycle_s.speeds_ms.indexOf(0.7)]));
+    const mapped = n(s09.mapped_m, 1);
+    $("costNote").textContent = T.costNote(n(s09.drawn_m, 1), mapped, lost("car"), lost("bus_passenger"));
+    $("cycleSub").textContent = T.cycleSub(mapped, short(s09.shortest_cycle_s[DATA.shortest_cycle_s.speeds_ms.indexOf(0.7)]));
     $("cost").innerHTML = costTable(T);
     $("cycle").innerHTML = cycleTable(T);
     $("more").innerHTML = moreHtml(T);
