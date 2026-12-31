@@ -75,6 +75,18 @@ Every signal plan is statically verified against SUMO's junction foe matrix (`0`
 
 ---
 
+## What if people walk more slowly?
+
+The crossings above are timed for `1.1 m/s`. In a [São Paulo survey of 1,191 people aged 60 or over](https://doi.org/10.1093/geroni/igx004.3170), `95.7%` walked more slowly than that. We looked at every crossing and ran `EXP-00` and `EXP-02` again with crossings timed for `0.9 m/s` (20 seeds).
+
+- **The pedestrian signal runs out first. Cross traffic comes later.** At `0.68 m/s` or faster, even someone who steps off at the last moment is across before cross traffic gets green.
+- **Giving more time costs drivers and bus passengers more than people on foot.** On the green wave, each car loses `19.8 ± 3.5 s` more per trip and each bus passenger `37.6 ± 3.5 s`. The bus figure falls to `21.5 ± 6.3 s` when one crossing at `S09`, drawn too long in the network, is timed for its length on the map. The mean wait on foot rises by `1.2 ± 0.4 s`.
+- **The 150 s cycle fits `0.9 m/s` but not `0.8 m/s`.** At `0.8 m/s`, `S05` needs at least 151 s.
+
+Read the [method, sources and limits](docs/WALKING_SPEED.md), or open [`web/crossing.html`](web/crossing.html) in a browser to pick a pace and a signal.
+
+---
+
 ## Reproduce from scratch
 
 Requires Python 3.12+ and [`uv`](https://docs.astral.sh/uv/) (`eclipse-sumo` installs as a PyPI wheel, no `sudo`):
@@ -87,6 +99,7 @@ uv run python -m src.run_experiments         # Run EXP-00..08 across 20 seeds (1
 uv run python scripts/offset_sensitivity.py       # Compare EXP-02 with 40 random offset plans (200 runs)
 uv run python scripts/plot_offset_sensitivity.py  # Redraw the offset figure
 uv run python scripts/export_web_data.py     # Refresh web/data.js
+uv run python scripts/walking_speed.py       # Time the crossings for 0.9 m/s (160 runs)
 uv run pytest -q && uv run python scripts/verify_experiments.py
 ```
 
