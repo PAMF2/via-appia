@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Via Appia — Open Traffic Simulations &amp; Studies</title>
+  <meta name="description" content="Can we eliminate traffic jams without building a single new road? Open traffic simulations and empirical road studies by Tokens4Humanity." />
+  <link rel="icon" type="image/png" href="assets/via-appia-icon.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside id="sidebar" aria-label="Via Appia navigation">
+    <header>
+      <div class="brand-row">
+        <button class="brand" id="homeBtn" title="Reset map view">
+          <img src="assets/via-appia-icon.png" alt="Via Appia logo" width="32" height="32" />
+          <h1 class="brand-title">Via Appia</h1>
+        </button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button id="langEn" class="active">EN</button>
+          <button id="langPt">PT</button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Search cities, corridors, or studies" autocomplete="off" />
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-filter="all" role="tab" aria-selected="true" id="tabAll">All</button>
+        <button class="tab" data-filter="corridor" role="tab" aria-selected="false" id="tabCorridors">Corridors</button>
+        <button class="tab" data-filter="study" role="tab" aria-selected="false" id="tabStudies">Studies</button>
+      </div>
+    </header>
+
+    <div id="panelBody" class="panel-body"></div>
+
+    <footer>
+      <div class="foot-links">
+        <a href="https://github.com/Tokens4Humanity/via-appia" target="_blank" rel="noopener" id="linkRepo">GitHub</a>
+        <a href="https://github.com/orgs/Tokens4Humanity/discussions/2" target="_blank" rel="noopener" id="linkDiscuss">Discussion #2</a>
+        <a href="https://github.com/Tokens4Humanity/via-appia/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" id="linkContrib">Contribute</a>
+      </div>
+      <div class="foot-brand">
+        <span id="createdBy">Created by</span>
+        <a href="https://tokens4humanity.com" target="_blank" rel="noopener">TOKENS4HUMANITY</a>
+      </div>
+    </footer>
+  </aside>
+
+  <main id="stage">
+    <div id="map"></div>
+
+    <div class="map-overlay-top">
+      <div class="pill-tagline" id="mapTagline">
+        Can we eliminate traffic jams without building a single new road?
+      </div>
+      <div class="basemap-switch" role="group" aria-label="Basemap style">
+        <button id="layerMap" class="active">Map</button>
+        <button id="layerSat">Satellite</button>
+      </div>
+    </div>
+
+    <div id="mapCompareBar" class="compare-dock" hidden aria-live="polite"></div>
+
+    <section id="workspace" class="workspace" hidden aria-live="polite">
+      <div class="ws-bar">
+        <div class="ws-left">
+          <button id="backToMap" class="btn-back">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <span id="backLabel">Back to map</span>
+          </button>
+          <div class="ws-title-wrap">
+            <strong id="wsTitle"></strong>
+            <span id="wsSub"></span>
+          </div>
+        </div>
+        <div class="ws-actions">
+          <a id="wsNewTab" class="btn-ghost" target="_blank" rel="noopener">Open full screen ↗</a>
+          <a id="wsGithub" class="btn-ghost" target="_blank" rel="noopener">Source on GitHub ↗</a>
+        </div>
+      </div>
+      <div id="wsContent" class="ws-content"></div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
