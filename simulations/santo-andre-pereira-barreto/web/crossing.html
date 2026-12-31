@@ -327,7 +327,7 @@
     const s = (Math.abs(value) + 1e-9).toFixed(decimals);
     return (value < 0 && Number(s) !== 0 ? "−" : "") + (lang === "pt" ? s.replace(".", ",") : s);
   }
-  const short = (value) => n(value, Number.isInteger(Math.round(value * 10) / 10) ? 0 : 1);
+  const short = (value) => n(value, 1).replace(/[.,]0$/, "");
 
   // What happens to someone who steps off `start` seconds after the walk signal starts.
   function walker(c, pace, start) {
