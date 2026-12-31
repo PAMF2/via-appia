@@ -1,0 +1,10 @@
+Santo Andre -> Sao Paulo (Av. dos Estados) Corridor Traffic Simulation
+Copyright 2026 Patrick Passos & Contributors
+
+Code and documentation in this folder are licensed under the Apache License, Version 2.0.
+
+Third-party public datasets referenced/processed (retained under their own licenses):
+- OpenStreetMap road and signal geometry (corridor_geometry.json): (c) OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0 (https://www.openstreetmap.org/copyright)
+- Metro-SP Origin-Destination Survey 2023 (od2023_calibration.json): Companhia do Metropolitano de Sao Paulo (public research data)
+- ARTESP metropolitan bus schedules: Agencia de Transporte do Estado de Sao Paulo (public open data)
+- Eclipse SUMO: Eclipse Public License 2.0 (external simulation dependency)

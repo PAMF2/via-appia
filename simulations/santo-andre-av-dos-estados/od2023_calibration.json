@@ -1,0 +1,104 @@
+{
+  "source": "Metrô-SP Pesquisa Origem e Destino 2023 (Banco2023_divulgacao_190225.dbf)",
+  "l10_cities_to_sp_am69_car_drivers": 28055.7,
+  "l10_cities_to_sp_am69_car_passengers": 6262.6,
+  "car_occupancy_l10": 1.223,
+  "dest_split_l10_cars_am69": {
+    "far_east_sapopemba": 4208.4,
+    "av_dos_estados_center_north_west": 17522.1,
+    "south_anchieta_berrini": 6325.1
+  },
+  "sa_maua_to_scs_am69_cars": 12986.0,
+  "maua_to_sa_am69_cars": 10255.4,
+  "estimated_av_dos_estados_nb_am69_cars": 28306.2,
+  "half_hour_bins_05_10": {
+    "05:00": {
+      "all_l10_sp_cars": 3335.0,
+      "corridor_nb_cars": 4168.8,
+      "corridor_nb_car_pax": 1885.1,
+      "corridor_nb_moto": 0.0,
+      "corridor_nb_bus_pax": 2072.6,
+      "corridor_nb_rail_pax": 5022.7
+    },
+    "05:30": {
+      "all_l10_sp_cars": 893.9,
+      "corridor_nb_cars": 893.9,
+      "corridor_nb_car_pax": 288.8,
+      "corridor_nb_moto": 450.0,
+      "corridor_nb_bus_pax": 456.7,
+      "corridor_nb_rail_pax": 3560.8
+    },
+    "06:00": {
+      "all_l10_sp_cars": 5118.4,
+      "corridor_nb_cars": 7443.2,
+      "corridor_nb_car_pax": 1004.8,
+      "corridor_nb_moto": 1429.0,
+      "corridor_nb_bus_pax": 795.6,
+      "corridor_nb_rail_pax": 12860.7
+    },
+    "06:30": {
+      "all_l10_sp_cars": 6908.4,
+      "corridor_nb_cars": 6180.3,
+      "corridor_nb_car_pax": 237.8,
+      "corridor_nb_moto": 699.1,
+      "corridor_nb_bus_pax": 1449.0,
+      "corridor_nb_rail_pax": 8759.2
+    },
+    "07:00": {
+      "all_l10_sp_cars": 10522.7,
+      "corridor_nb_cars": 9614.3,
+      "corridor_nb_car_pax": 3112.0,
+      "corridor_nb_moto": 505.7,
+      "corridor_nb_bus_pax": 381.2,
+      "corridor_nb_rail_pax": 7885.3
+    },
+    "07:30": {
+      "all_l10_sp_cars": 1129.3,
+      "corridor_nb_cars": 1207.1,
+      "corridor_nb_car_pax": 0.0,
+      "corridor_nb_moto": 0.0,
+      "corridor_nb_bus_pax": 0.0,
+      "corridor_nb_rail_pax": 1501.1
+    },
+    "08:00": {
+      "all_l10_sp_cars": 4057.2,
+      "corridor_nb_cars": 3322.7,
+      "corridor_nb_car_pax": 240.2,
+      "corridor_nb_moto": 0.0,
+      "corridor_nb_bus_pax": 42.2,
+      "corridor_nb_rail_pax": 2532.3
+    },
+    "08:30": {
+      "all_l10_sp_cars": 319.6,
+      "corridor_nb_cars": 538.6,
+      "corridor_nb_car_pax": 186.7,
+      "corridor_nb_moto": 172.8,
+      "corridor_nb_bus_pax": 46.4,
+      "corridor_nb_rail_pax": 206.4
+    },
+    "09:00": {
+      "all_l10_sp_cars": 1921.0,
+      "corridor_nb_cars": 1553.2,
+      "corridor_nb_car_pax": 0.0,
+      "corridor_nb_moto": 0.0,
+      "corridor_nb_bus_pax": 31.6,
+      "corridor_nb_rail_pax": 1542.3
+    },
+    "09:30": {
+      "all_l10_sp_cars": 1038.4,
+      "corridor_nb_cars": 995.2,
+      "corridor_nb_car_pax": 49.4,
+      "corridor_nb_moto": 0.0,
+      "corridor_nb_bus_pax": 163.3,
+      "corridor_nb_rail_pax": 0.0
+    }
+  },
+  "income_brl_monthly_abc_sp_am69": {
+    "all_commuters_mean": 3754.63,
+    "all_commuters_median": 3000.0,
+    "car_drivers_mean": 4864.82,
+    "car_drivers_median": 3800.0,
+    "vot_50pct_median_hourly_brl": 8.52,
+    "vot_50pct_mean_hourly_brl": 10.67
+  }
+}
