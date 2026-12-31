@@ -87,6 +87,10 @@ def place(line: list[tuple[int, int, int]], t: float) -> float | None:
     return None
 
 
+def standing_at(line: list[tuple[int, int, int]], t: int) -> bool:
+    return any(t0 <= t < t1 and state == 1 for (t0, _, state), (t1, _, _) in zip(line, line[1:]))
+
+
 @pytest.fixture(scope="module")
 def sumo(tmp_path_factory) -> dict:
     """What SUMO writes when both plans run again up to 07:15."""
@@ -194,6 +198,17 @@ def test_a_line_lasts_as_long_as_its_trip():
             assert v["trip_s"][plan] == line[-1][0] - line[0][0] + 1
 
 
+@pytest.mark.parametrize("plan", PLANS)
+@pytest.mark.parametrize("direction", SPINES)
+def test_strip_counts_the_vehicles_drawn_as_standing(direction, plan):
+    """From 07:00 until the last trip of the hour is over. Buses toward São Bernardo go on for a while below the drawing."""
+    strip, step = DATA["directions"][direction]["standing"][plan], DATA["standing_step_s"]
+    lines = [v["lines"][plan] for v in VEHICLES[direction].values() if plan in v["lines"]]
+    assert strip == [sum(standing_at(line, k * step) for line in lines) for k in range(len(strip))]
+    trips = [(d, line, v["trip_s"][p]) for d in SPINES for v in VEHICLES[d].values() if v["trip_s"] for p, line in v["lines"].items()]
+    over = max(line[-1][0] if d == "nb" else line[0][0] + trip_s - 1 for d, line, trip_s in trips)
+    assert over <= (len(strip) - 1) * step < over + step
+
 def test_no_drawn_line_passes_through_a_red_bar():
     def passes(shift_s: float) -> tuple[int, int]:
         on_red = in_all = 0
@@ -298,7 +313,7 @@ def test_no_vehicle_leaves_a_stop_line_on_red(sumo, plan):
 
 @pytest.mark.parametrize("plan", PLANS)
 def test_standing_vehicles_are_the_ones_in_sumo(sumo, plan):
-    """The strip under the diagrams, and the red pieces of the lines, against speeds and positions."""
+    """The strip under the diagrams, against speeds and positions."""
     at_station = defaultdict(list)
     for s in sumo[plan]["stations"]:
         at_station[s["id"]].append((float(s["started"]), float(s["ended"])))
@@ -318,12 +333,6 @@ def test_standing_vehicles_are_the_ones_in_sumo(sumo, plan):
         recount = [still[direction][t] for t in moments]
         assert max(recount) >= 10
         assert DATA["directions"][direction]["standing"][plan][: len(recount)] == recount
-        drawn = [
-            sum(any(t0 <= t < t1 and s == 1 for (t0, _, s), (t1, _, _) in zip(v["lines"][plan], v["lines"][plan][1:]))
-                for v in VEHICLES[direction].values() if plan in v["lines"])
-            for t in moments
-        ]
-        assert drawn == recount
 
 
 def test_committed_file_is_what_the_script_writes(sumo):

@@ -21,7 +21,8 @@ places are metres along the avenue, measured on the centre line of the northboun
                   the busway), the road edge that ends there, the place, the length of its cycle, and
                   the red of each plan as [start, end) in one cycle. An end above cycle_s runs into
                   the next one.
-    standing      vehicles standing still every standing_step_s from 07:00 to 08:00, by plan
+    standing      vehicles standing still every standing_step_s from 07:00 until the last counted
+                  trip is over, by plan. No trip starts after 08:00.
     trips         counts and medians over whole trips that start from 07:00 to 08:00, from SUMO's
                   trip summary. "car" includes cars that turn off, "bus" includes route 196.
                   "more_places" counts trips that stand still in more places with the wave.
@@ -55,7 +56,7 @@ from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from itertools import accumulate, groupby
-from math import hypot
+from math import ceil, hypot
 from pathlib import Path
 from unittest.mock import patch
 
@@ -66,7 +67,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src import run_experiments  # noqa: E402
-from src.demand import MEASURE_START_S, MEASURE_WINDOW_S  # noqa: E402
+from src.demand import MEASURE_START_S  # noqa: E402
 from src.run_experiments import EXPERIMENTS, GTFS_FILE, NET_FILE, RESULTS_DIR, SIM_END_S, TOPO_FILE  # noqa: E402
 
 SEED = 42  # The first of the study's 20 seeds
@@ -232,6 +233,11 @@ def kind(vehicle: str) -> str:
     return "turn" if "_turn_" in name else "car"
 
 
+def counts(vehicle: str) -> bool:
+    """Trips along the avenue that start from 07:00 to 08:00."""
+    return not vehicle.startswith("wu_") and kind(vehicle) != "side"
+
+
 def read_lines(raw: Path, plan: str, topo: dict, axis: Axis) -> dict[str, dict[str, dict]]:
     """Every vehicle's time, place and state, second by second, while it is on the avenue."""
     road = {e: d for d, users in SPINES.items() for name in users.values() for e in topo[name]}
@@ -360,16 +366,18 @@ def build_directions(raw: Path) -> dict:
         for p in PLANS
     }
     programs = {p: signal_programs(raw, p) for p in PLANS}
+    last_s = max(line["t"][-1] for p in PLANS for d in SPINES for v, line in lines[p][d].items() if counts(v))
+    moments = ceil(last_s / STANDING_STEP_S) + 1
     out = {}
     for direction in SPINES:
         signals = [
             read_signal(s, programs) for user in ("car", "bus") for s in stop_lines(net, topo, axis, direction, user)
         ]
-        standing = {p: [0] * (MEASURE_WINDOW_S // STANDING_STEP_S + 1) for p in PLANS}
+        standing = {p: [0] * moments for p in PLANS}
         for p in PLANS:
             for line in lines[p][direction].values():
                 for t, state in zip(line["t"], line["state"]):
-                    if state == STANDING and t % STANDING_STEP_S == 0 and 0 <= t <= MEASURE_WINDOW_S:
+                    if state == STANDING and t % STANDING_STEP_S == 0 and 0 <= t < moments * STANDING_STEP_S:
                         standing[p][t // STANDING_STEP_S] += 1
 
         here = {p: lines[p][direction] for p in PLANS}
@@ -380,7 +388,7 @@ def build_directions(raw: Path) -> dict:
                 "trip": {p: float(summary[p][v].get("duration")) for p in PLANS},
                 "still": {p: float(summary[p][v].get("waitingTime")) for p in PLANS},
             }
-            for v in order if not v.startswith("wu_") and kind(v) != "side" and all(v in here[p] for p in PLANS)
+            for v in order if counts(v) and all(v in here[p] for p in PLANS)
         }
         vehicles = {k: [] for k in ("car", "turn", "side", "trunk", "bus")}
         for v in order:
