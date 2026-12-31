@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Crossing at a slower pace · Av. Pereira Barreto, Santo André</title>
+<meta name="description" content="Where a slower walker is when each crossing signal ends on Av. Pereira Barreto in Santo André, and what it costs the avenue to give more time. Simulated signal plans." />
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* Tokens and shared components follow web/index.html. */
+  :root {
+    --bg: #f8f9fb;
+    --paper: #ffffff;
+    --soft: #f1f4f8;
+    --line: #dde3ea;
+    --line-soft: #eaeff4;
+    --ink: #111827;
+    --muted: #4b5563;
+    --teal: #0b7a6e;
+    --teal-bg: #e7f6f4;
+    --teal-dark: #075950;
+    --warn: #b93822;
+    --warn-bg: #fdf0ed;
+    --amber: #7c4a03;
+    --amber-bg: #fef7e7;
+    --slate: #64748b;
+    --sans: Inter, system-ui, sans-serif;
+    --mono: "Roboto Mono", ui-monospace, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  button, input { font-family: inherit; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+    font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--teal-dark); }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 20px 48px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .brand {
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--teal); text-decoration: none;
+  }
+  .brand:hover { text-decoration: underline; }
+  .lang-switch {
+    display: inline-flex; flex-shrink: 0; background: var(--paper); border: 1px solid var(--line);
+    border-radius: 999px; padding: 2px;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .lang-btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  h1 { margin: 0 0 8px; font-size: 31px; line-height: 1.14; letter-spacing: -0.03em; text-wrap: balance; }
+  .lead { margin: 0 0 12px; font-size: 15.5px; color: var(--muted); max-width: 64ch; }
+  .honest-note {
+    display: inline-block; background: var(--amber-bg); border: 1px solid #f2d39b; border-radius: 8px;
+    padding: 7px 11px; font-size: 12.5px; color: var(--amber); line-height: 1.4; margin-bottom: 20px;
+  }
+  .sec-title { margin: 28px 0 4px; font-size: 19px; letter-spacing: -0.02em; }
+  .sec-sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); max-width: 78ch; }
+  .sec-sub.after { margin: 12px 0 0; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+
+  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin-bottom: 18px; }
+  .ctl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 700; min-height: 30px; }
+  .ctl-head output { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; height: 28px; margin: 0 0 6px; accent-color: var(--teal); cursor: pointer; }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; width: 100%; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  #signals { display: grid; grid-template-columns: repeat(8, 1fr); }
+  #signals .pill { justify-content: center; padding: 4px 0; }
+  .pill {
+    display: inline-flex; align-items: center; min-height: 34px; padding: 4px 12px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+    font-size: 12.5px; font-weight: 600; line-height: 1.25; cursor: pointer; text-align: left;
+  }
+  .pill:hover { background: var(--soft); }
+  .pill[aria-pressed="true"], .pill:has(input:checked) { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .pill:has(input:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .pill input { position: absolute; opacity: 0; pointer-events: none; }
+  .pill b { font-variant-numeric: tabular-nums; margin-right: 5px; }
+
+  .place { margin: 0 0 14px; padding-top: 16px; border-top: 1px solid var(--line-soft); font-size: 16px; line-height: 1.35; letter-spacing: -0.01em; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 262px; gap: 24px; align-items: start; }
+  .stage figure { margin: 0; grid-column: 1; grid-row: 1; min-width: 0; }
+  .stage .read { grid-column: 2; grid-row: 1; }
+  #chart { display: block; width: 100%; }
+  #chart text { font-family: var(--sans); fill: var(--ink); }
+  figcaption { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .starts { margin: 0; }
+  .starts dt { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+  .starts dt svg { flex-shrink: 0; }
+  .starts dd { margin: 3px 0 16px; font-size: 15px; font-weight: 600; line-height: 1.42; }
+  .starts dd small { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.45; }
+  .wait { margin: 0; padding: 12px 14px; background: var(--soft); border-radius: 10px; font-size: 13.5px; line-height: 1.48; }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  caption { text-align: left; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 10px; vertical-align: bottom; }
+  td, tbody th { padding: 9px 10px; border-top: 1px solid var(--line-soft); font-variant-numeric: tabular-nums; }
+  thead td { border: 0; }
+  tbody th { font-size: 13px; color: var(--ink); }
+  tbody th, tbody td { vertical-align: baseline; }
+  tr > :first-child { padding-left: 0; }
+  tr > :last-child { padding-right: 0; }
+  .num { text-align: right; }
+  .cost table, .cycle table { table-layout: fixed; }
+  .cost td b { font-size: 19px; letter-spacing: -0.02em; }
+  .cost td { white-space: nowrap; }
+  .cost td span { display: block; white-space: normal; font-size: 12px; color: var(--muted); }
+  .cycle td { text-align: right; }
+  .cycle td[colspan] { text-align: left; color: var(--muted); }
+  .cycle td.over { background: var(--warn-bg); color: var(--warn); font-weight: 700; }
+  .cycle td.over span { display: block; font-size: 10.5px; line-height: 1.2; }
+
+  details.tech-drawer { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-top: 28px; }
+  details.tech-drawer summary {
+    cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--muted); list-style: none;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  details.tech-drawer summary::-webkit-details-marker { display: none; }
+  details.tech-drawer summary::after { content: "+"; font-family: var(--mono); font-size: 18px; color: var(--teal); }
+  details.tech-drawer[open] summary::after { content: "−"; }
+  .tech-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 13px; color: var(--muted); }
+  .tech-body ul { margin: 0 0 16px; padding-left: 18px; }
+  .tech-body li { margin-bottom: 6px; }
+  .tech-body table { font-size: 12px; min-width: 620px; }
+
+  @media (pointer: coarse) {
+    .pill { min-height: 44px; }
+    input[type="range"] { height: 44px; }
+  }
+  @media (max-width: 760px) {
+    .controls { grid-template-columns: minmax(0, 1fr); }
+    .stage { display: block; }
+    .stage .read { margin-bottom: 16px; }
+    .stage .wait { margin-top: 0; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 14px 14px 36px; }
+    h1 { font-size: 24px; }
+    .lead { font-size: 14px; }
+    .card { padding: 14px; }
+    th, td, tbody th { padding-left: 5px; padding-right: 5px; }
+    #signals { grid-template-columns: repeat(4, 1fr); }
+    .cost thead td { width: 28%; }
+    .cost td b { font-size: 16px; }
+    .cost td { font-size: 11.5px; }
+    .cycle table { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" id="brand" href="index.html"></a>
+    <div class="lang-switch" role="group" aria-label="Idioma / Language">
+      <button class="lang-btn" id="btnPt" lang="pt-BR">PT-BR</button>
+      <button class="lang-btn" id="btnEn" lang="en">EN</button>
+    </div>
+  </div>
+
+  <main>
+    <h1 id="title"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="honest-note" id="note"></div>
+
+    <section class="card" aria-labelledby="place">
+      <div class="controls">
+        <div>
+          <div class="ctl-head"><label for="pace" id="paceLabel"></label><output id="paceOut" for="pace"></output></div>
+          <input type="range" id="pace" min="0.4" max="1.4" step="0.05" value="0.75" />
+          <div class="pills" id="paces"></div>
+        </div>
+        <fieldset>
+          <legend class="ctl-head" id="signalLabel"></legend>
+          <div class="pills" id="signals"></div>
+        </fieldset>
+      </div>
+      <h2 class="place" id="place"></h2>
+      <div class="stage">
+        <div class="read">
+          <dl class="starts" id="starts" aria-live="polite"></dl>
+          <p class="wait" id="wait"></p>
+        </div>
+        <figure>
+          <svg id="chart" role="img" aria-labelledby="place" aria-describedby="starts"></svg>
+          <figcaption id="caption"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <h2 class="sec-title" id="costTitle"></h2>
+    <p class="sec-sub" id="costSub"></p>
+    <div class="card cost" id="cost"></div>
+    <p class="sec-sub after" id="costNote"></p>
+
+    <h2 class="sec-title" id="cycleTitle"></h2>
+    <p class="sec-sub" id="cycleSub"></p>
+    <div class="card cycle" id="cycle"></div>
+
+    <details class="tech-drawer">
+      <summary id="moreTitle"></summary>
+      <div class="tech-body" id="more"></div>
+    </details>
+  </main>
+</div>
+
+<script src="crossing-data.js"></script>
+<script>
+(function () {
+  const DATA = window.CROSSING_DATA;
+  const $ = (id) => document.getElementById(id);
+  const LINKS = {
+    study: "https://doi.org/10.1093/geroni/igx004.3170",
+    average: "https://agencia.fapesp.br/in-sao-paulo-978-of-the-elderly-cant-cross-streets-in-time-for-traffic-lights/25343",
+    manual: "https://www.gov.br/transportes/pt-br/assuntos/transito/arquivos-senatran/docs/copy_of___05___MBST_Vol._V___Sinalizacao_Semaforica.pdf",
+    law: "https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm",
+    map: "https://www.openstreetmap.org/copyright"
+  };
+  const link = (key, text) => `<a href="${LINKS[key]}">${text}</a>`;
+
+  // The tightest crossing at each signal: the one that asks for the fastest pace to beat cross traffic.
+  const tightest = {};
+  for (const c of DATA.crossings) {
+    const need = c.length_m / c.cross_traffic_after_walk_s;
+    const best = tightest[c.signal];
+    if (!best || need > best.length_m / best.cross_traffic_after_walk_s + 1e-9) tightest[c.signal] = c;
+  }
+  const longest = Math.max(...Object.values(tightest).map((c) => c.length_m));
+  const safePace = Math.max(...DATA.crossings.map((c) => c.slowest_safe_pace_ms));
+  const safePaceWithReaction = Math.ceil(Math.max(...DATA.crossings.map((c) => c.length_m / (c.cross_traffic_after_walk_s - 1))) * 100) / 100;
+  // Every crossing of the avenue covers one of its two carriageways.
+  const AVENUE = "Avenida Pereira Barreto";
+
+  const COPY = {
+    en: {
+      title: "Crossing Av. Pereira Barreto at a slower pace",
+      lead: () => `This study times its crossings for people who walk at 1.1 m/s. In ${link("study", "a 2010 São Paulo survey of 1,191 people aged 60 or over")}, 95.7% walked more slowly than that. The pedestrian signal runs out first. At ${n(safePace, 2)} m/s or faster, even someone who steps off at the last moment is across before cross traffic gets green. The survey abstract does not say how many were below ${n(safePace, 2)} m/s.`,
+      note: "These are the study's simulated signal plans, not the timings on the street. Crossing lengths come from the simulated road network, where each crossing of the avenue covers only part of the way over.",
+      pace: "Walking pace", signal: "Signal",
+      paces: [[0.75, "average at 60 or over"], [0.9, "tested below"], [1.1, "this study"], [1.2, "national manual"]],
+      places: { S01: "Av. Ramiro Colleoni", S03: "Rua Airó", S04: "between blocks", S05: "Av. Gilda", S06: "Rua Mairinque", S07: "Rua Ibirá", S08: "Rua Caminho do Pilar", S09: "Av. Lauro Gomes" },
+      place: (s, where, c) => `${s}, ${where}: crossing ${c.streets.map((x) => (x === AVENUE ? `one side of ${x}` : x)).join(" plus ")}, ${n(c.length_m, 1)} m`,
+      late: "Steps off as the walk signal ends", early: "Steps off as the walk signal starts",
+      inTime: "Across before the flashing red ends.",
+      before: (m, s) => `${m} m to go when the flashing red ends. Across ${s} s before cross traffic gets green.`,
+      caught: (m, m2) => `${m} m to go when the flashing red ends, and ${m2} m when cross traffic gets green.`,
+      law: `Drivers must let people finish, even after the light changes (${link("law", "traffic code, Article 70")}).`,
+      affected: (s, w) => (s === w ? "This happens to everyone who starts during the walk signal." : `This happens to people who start in the last ${s} s of the ${w} s walk signal.`),
+      wait: (s, need, has, cycle, fits) =>
+        (need > has ? `To let this person finish on the flashing red, it would last <b>${need} s instead of ${has} s</b>. ` : "") +
+        `Timing every crossing at ${s} for this pace takes a cycle of at least <b>${cycle} s</b>. ` +
+        (fits ? "The plan has 150 s." : "<b>It does not fit</b> in the plan's 150 s."),
+      bands: ["Walk signal", "Flashing red", "Steady red", "Cross traffic has green"],
+      toGo: (m) => `${m} m to go`,
+      caption: "Across: the road, to scale. Down: time, one dot per second.",
+      costTitle: "What it costs the avenue to give more time",
+      costSub: "We timed every crossing for 0.9 m/s instead of 1.1 and ran the same rush hour with 20 seeds. In the survey, 69.7% walked more slowly than 0.9 m/s too. The cycle stayed at 150 s. Each figure is the extra time lost per trip, or waited on foot, with a 95% interval. The test measures delay, not safety.",
+      costRows: { car: "Each car", bus_passenger: "Each bus passenger", pedestrian_wait: "Each person on foot" },
+      costCols: ["", "All signals start together", "Green wave"],
+      costCell: (d) => `${n(d.base_s, 0)} to ${n(d.base_s + d.change_s, 0)} s`, unclear: "no clear change",
+      cycleTitle: "Where the plan stops fitting",
+      costNote: (m, map, car, bus) => `The simulation draws one crossing at S09 at a slant, ${m} m long. Its line on OpenStreetMap is ${map} m long. When we time it for ${map} m, each car loses ${car[0]} s more with all signals starting together and ${car[1]} s more on the green wave. Each bus passenger loses ${bus[0]} and ${bus[1]} s.`,
+      cycleSub: (map, s) => `Shortest cycle, in seconds, if every crossing at the signal is timed for this pace. The plan has 150 s. The slanted crossing inflates the S09 row: timed for ${map} m, S09 needs ${s} s at 0.7 m/s.`,
+      over: "too long", none: "no crossing on the map",
+      moreTitle: `All ${DATA.crossings.length} crossings, sources and limits`,
+      cols: ["Signal", "Street crossed", "Length", "Walk signal", "Flashing red", "Cross traffic starts, after the walk signal", "Slowest pace that is across in time"],
+      limits: () => [
+        `The São Paulo survey measured walking speed in a physical test in 2010, not at a crossing. The average, 2.7 km/h, comes from ${link("average", "the research agency's report")}.`,
+        `Brazil's ${link("manual", "signal manual (Volume V, 2022, page 78)")} usually takes 1.2 m/s plus 1 s to react. Where people with reduced mobility cross often, or people are seen to walk more slowly, it asks for values measured on site. The study uses 1.1 m/s and no reaction time. With that 1 s, the ${n(safePace, 2)} m/s at the top of this page becomes ${n(safePaceWithReaction, 2)} m/s.`,
+        `Each crossing is counted on its own. At S01, S05, S06 and S09 the parts of the avenue get their walk signals at different times, so the whole way over takes more than one. At S07 the simulation stops after ${n(tightest.S07.length_m, 1)} m, but the marked crossing on OpenStreetMap goes on over the other side of the avenue.`,
+        "Car and pedestrian volumes, signal timings and bus occupancy are assumptions. Bus passengers are weighted at 70 per northbound trunk bus, 40 southbound and 35 on other buses. The people simulated on foot keep the simulator's usual pace.",
+        `Road map: © ${link("map", "OpenStreetMap contributors")}. Bus timetable: ARTESP.`
+      ]
+    },
+    pt: {
+      title: "Atravessar a Av. Pereira Barreto num passo mais lento",
+      lead: () => `Este estudo calcula as travessias para quem anda a 1,1 m/s. Numa ${link("study", "pesquisa de 2010 em São Paulo com 1.191 pessoas de 60 anos ou mais")}, 95,7% andaram mais devagar que isso. O sinal do pedestre acaba primeiro. A ${n(safePace, 2)} m/s ou mais, até quem começa no último instante termina antes de abrir o verde dos carros que cruzam. O resumo da pesquisa não diz quantas ficaram abaixo de ${n(safePace, 2)} m/s.`,
+      note: "São os planos simulados do estudo, não os tempos dos semáforos na rua. O comprimento das travessias vem da rede viária simulada, em que cada travessia da avenida cobre só uma parte do caminho até o outro lado.",
+      pace: "Passo", signal: "Semáforo",
+      paces: [[0.75, "média aos 60 ou mais"], [0.9, "testado abaixo"], [1.1, "este estudo"], [1.2, "manual nacional"]],
+      places: { S01: "Av. Ramiro Colleoni", S03: "Rua Airó", S04: "meio de quadra", S05: "Av. Gilda", S06: "Rua Mairinque", S07: "Rua Ibirá", S08: "Rua Caminho do Pilar", S09: "Av. Lauro Gomes" },
+      place: (s, where, c) => `${s}, ${where}: atravessar ${c.streets.map((x) => (x === AVENUE ? `um lado da ${x}` : `${/^(Avenida|Rua)/.test(x) ? "a" : "o"} ${x}`)).join(" mais ")}, ${n(c.length_m, 1)} m`,
+      late: "Começa quando o verde do pedestre acaba", early: "Começa quando o verde do pedestre abre",
+      inTime: "Termina antes do fim do vermelho piscante.",
+      before: (m, s) => `Faltam ${m} m quando o vermelho piscante acaba. Termina ${s} s antes de abrir o verde dos carros.`,
+      caught: (m, m2) => `Faltam ${m} m quando o vermelho piscante acaba e ${m2} m quando abre o verde dos carros.`,
+      law: `O motorista deve esperar a pessoa terminar, mesmo depois que o sinal muda (${link("law", "Código de Trânsito, artigo 70")}).`,
+      affected: (s, w) => (s === w ? "Isso acontece com todos que começam no verde do pedestre." : `Isso acontece com quem começa nos últimos ${s} s dos ${w} s de verde do pedestre.`),
+      wait: (s, need, has, cycle, fits) =>
+        (need > has ? `Para essa pessoa terminar no vermelho piscante, ele duraria <b>${need} s em vez de ${has} s</b>. ` : "") +
+        `Calcular todas as travessias do ${s} para esse passo exige um ciclo de pelo menos <b>${cycle} s</b>. ` +
+        (fits ? "O plano tem 150 s." : "<b>Não cabe</b> nos 150 s do plano."),
+      bands: ["Verde do pedestre", "Vermelho piscante", "Vermelho fixo", "Verde dos carros que cruzam"],
+      toGo: (m) => `faltam ${m} m`,
+      caption: "Na horizontal, a rua em escala. Para baixo, o tempo: um ponto por segundo.",
+      costTitle: "Quanto custa à avenida dar mais tempo",
+      costSub: "Calculamos todas as travessias para 0,9 m/s em vez de 1,1 e repetimos a mesma hora de pico com 20 sementes. Na pesquisa, 69,7% também andaram mais devagar que 0,9 m/s. O ciclo continuou em 150 s. Cada valor é o tempo a mais perdido por viagem, ou esperado a pé, com intervalo de 95%. O teste mede atraso, não segurança.",
+      costRows: { car: "Cada carro", bus_passenger: "Cada passageiro de ônibus", pedestrian_wait: "Cada pessoa a pé" },
+      costCols: ["", "Todos os sinais abrem juntos", "Onda verde"],
+      costCell: (d) => `de ${n(d.base_s, 0)} a ${n(d.base_s + d.change_s, 0)} s`, unclear: "sem mudança clara",
+      cycleTitle: "Onde o plano deixa de caber",
+      costNote: (m, map, car, bus) => `A simulação traça uma travessia do S09 na diagonal, com ${m} m. No OpenStreetMap, a linha dela tem ${map} m. Quando calculamos para ${map} m, cada carro perde ${car[0]} s a mais com todos os sinais abrindo juntos e ${car[1]} s a mais na onda verde. Cada passageiro de ônibus perde ${bus[0]} e ${bus[1]} s.`,
+      cycleSub: (map, s) => `Menor ciclo possível, em segundos, se todas as travessias do semáforo forem calculadas para esse passo. O plano tem 150 s. A travessia na diagonal aumenta a linha do S09: calculado para ${map} m, o S09 precisa de ${s} s a 0,7 m/s.`,
+      over: "não cabe", none: "sem travessia no mapa",
+      moreTitle: `As ${DATA.crossings.length} travessias, fontes e limites`,
+      cols: ["Semáforo", "Via atravessada", "Comprimento", "Verde do pedestre", "Vermelho piscante", "Verde dos carros, depois do verde do pedestre", "Passo mais lento que termina a tempo"],
+      limits: () => [
+        `A pesquisa em São Paulo mediu a velocidade num teste físico em 2010, não numa travessia. A média, 2,7 km/h, vem da ${link("average", "reportagem da agência de pesquisa")}.`,
+        `O ${link("manual", "manual brasileiro de semáforos (Volume V, 2022, página 78)")} costuma adotar 1,2 m/s mais 1 s de reação. Onde pessoas com mobilidade reduzida atravessam com frequência, ou onde se observam passos mais lentos, ele pede valores medidos no local. O estudo usa 1,1 m/s sem tempo de reação. Com esse 1 s, os ${n(safePace, 2)} m/s do alto da página passam a ${n(safePaceWithReaction, 2)} m/s.`,
+        `Cada travessia é contada separadamente. No S01, S05, S06 e S09, as partes da avenida abrem para o pedestre em momentos diferentes, então o caminho todo exige mais de um sinal. No S07 a simulação para em ${n(tightest.S07.length_m, 1)} m, mas a faixa marcada no OpenStreetMap continua pelo outro lado da avenida.`,
+        "Volumes de carros e pedestres, tempos dos semáforos e lotação dos ônibus são suposições. O peso é de 70 passageiros por ônibus do corredor no sentido Centro, 40 no sentido oposto e 35 nos demais. As pessoas simuladas a pé mantêm o passo usual do simulador.",
+        `Mapa: © ${link("map", "colaboradores do OpenStreetMap")}. Horários de ônibus: ARTESP.`
+      ]
+    }
+  };
+
+  let lang = new URLSearchParams(location.search).get("lang");
+  if (lang !== "pt" && lang !== "en") lang = (navigator.language || "en").toLowerCase().startsWith("pt") ? "pt" : "en";
+  let signal = "S07";
+
+  function n(value, decimals) {
+    const s = (Math.abs(value) + 1e-9).toFixed(decimals);
+    return (value < 0 && Number(s) !== 0 ? "−" : "") + (lang === "pt" ? s.replace(".", ",") : s);
+  }
+  const short = (value) => n(value, 1).replace(/[.,]0$/, "");
+
+  // What happens to someone who steps off `start` seconds after the walk signal starts.
+  function walker(c, pace, start) {
+    const clearanceEnds = c.walk_s + c.clearance_s;
+    const crossStarts = c.walk_s + c.cross_traffic_after_walk_s;
+    const left = (t) => Math.max(0, c.length_m - pace * (t - start));
+    return { start, ends: start + c.length_m / pace, clearanceEnds, crossStarts, atClearance: left(clearanceEnds), atCross: left(crossStarts) };
+  }
+
+  function describe(T, w) {
+    if (w.ends <= w.clearanceEnds + 1e-9) return T.inTime;
+    // Never round a real remainder down to zero.
+    const metres = (m) => short(Math.max(0.1, m));
+    if (w.ends <= w.crossStarts + 1e-9) return T.before(metres(w.atClearance), short(w.crossStarts - w.ends));
+    return T.caught(metres(w.atClearance), metres(w.atCross));
+  }
+
+  const KEY = {
+    late: '<svg width="30" height="14" aria-hidden="true"><path d="M1 7H29" stroke="#111827" stroke-width="2"/><circle cx="15" cy="7" r="5.5" fill="#111827"/></svg>',
+    early: '<svg width="30" height="14" aria-hidden="true"><path d="M1 7H29" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/><circle cx="15" cy="7" r="4.5" fill="#fff" stroke="#64748b" stroke-width="2"/></svg>'
+  };
+
+  function drawChart(T, c, late, early, pace) {
+    const width = Math.max(240, $("chart").parentElement.clientWidth);
+    const labels = width < 420 ? 82 : 116;
+    const kerb = 1.2;                                   // metres of pavement shown on each side
+    const perMetre = Math.min(30, (width - labels) / (longest + 2 * kerb));
+    const perSecond = 8;
+    const top = 52;
+    const x = (m) => labels + (kerb + m) * perMetre;
+    const y = (t) => top + t * perSecond;
+    const L = c.length_m;
+    const end = late.crossStarts + 6;
+    const height = y(end) + 1;
+    const limits = [0, c.walk_s, late.clearanceEnds, late.crossStarts, end];
+    const fills = ["var(--teal-bg)", "url(#flash)", "#f6d3ca", "url(#traffic)"];
+    const seconds = [c.walk_s, c.clearance_s, late.crossStarts - late.clearanceEnds, null];
+    let out = `<defs>
+      <pattern id="flash" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fdf0ed"/><rect width="4" height="8" fill="#f9ddd6"/></pattern>
+      <pattern id="traffic" width="14" height="8" patternUnits="userSpaceOnUse"><rect width="14" height="8" fill="#d3dbe5"/><rect x="5" width="4" height="8" fill="#b4c0cf"/></pattern>
+    </defs>`;
+
+    // The road seen from above, then the same width carried down through time.
+    out += `<rect x="${x(-kerb)}" y="28" width="${(L + 2 * kerb) * perMetre}" height="${height - 28}" fill="#e6ebf1"/>`;
+    out += `<rect x="${x(0)}" y="28" width="${L * perMetre}" height="24" fill="#334155"/>`;
+    for (let m = 0.3; m + 0.4 <= L; m += 0.8) out += `<rect x="${x(m)}" y="31" width="${0.4 * perMetre}" height="18" fill="#fff"/>`;
+    out += `<path d="M${x(0)} 18V24M${x(L)} 18V24M${x(0)} 21H${x(L)}" stroke="#64748b" fill="none"/>`;
+    out += `<text x="${x(L / 2)}" y="13" text-anchor="middle" font-size="12" font-weight="600">${n(L, 1)} m</text>`;
+    limits.slice(0, 4).forEach((t, i) => {
+      out += `<rect x="${x(0)}" y="${y(t)}" width="${L * perMetre}" height="${y(limits[i + 1]) - y(t)}" fill="${fills[i]}"/>`;
+      if (i) out += `<path d="M0 ${y(t)}H${x(L + kerb)}" stroke="#64748b"/>`;
+      const words = T.bands[i].split(" ");
+      const lines = [""];
+      const fit = Math.floor(labels / 6.9);
+      words.forEach((w) => {
+        if ((lines[lines.length - 1] + " " + w).trim().length > fit) lines.push(w);
+        else lines[lines.length - 1] = (lines[lines.length - 1] + " " + w).trim();
+      });
+      lines.forEach((line, k) => { out += `<text x="0" y="${y(t) + 15 + k * 14}" font-size="12" font-weight="600">${line}</text>`; });
+      if (seconds[i] !== null) out += `<text x="0" y="${y(t) + 15 + lines.length * 14}" font-size="12" style="fill:var(--muted)">${short(seconds[i])} s</text>`;
+    });
+    out += `<path d="M${x(0)} 28V${height}M${x(L)} 28V${height}" stroke="#334155" stroke-width="2"/>`;
+
+    for (const [w, ink, dash] of [[early, "#64748b", ' stroke-dasharray="4 3"'], [late, "#111827", ""]]) {
+      const stop = Math.min(w.ends, end);
+      const at = (t) => [x(Math.min(L, pace * (t - w.start))), y(t)];
+      out += `<path d="M${at(w.start)}L${at(stop)}" stroke="${ink}" stroke-width="2" fill="none"${dash}/>`;
+      for (let t = w.start + 1; t < stop; t++) out += `<circle cx="${at(t)[0]}" cy="${at(t)[1]}" r="2.4" fill="${ink}"/>`;
+      const spots = [[w.start, 0]];
+      if (w.ends > w.clearanceEnds + 1e-9) spots.push([w.clearanceEnds, w.atClearance]);
+      if (w.ends > w.crossStarts + 1e-9) spots.push([w.crossStarts, w.atCross]);
+      if (w.ends <= end) spots.push([w.ends, 0]);
+      for (const [t, left] of spots) {
+        const [cx, cy] = at(t);
+        const caught = left > 0 && t === w.crossStarts;
+        out += `<circle cx="${cx}" cy="${cy}" r="7" fill="${w === early ? "#fff" : caught ? "#b93822" : "#111827"}" stroke="${w === early ? ink : "#fff"}" stroke-width="2"/>`;
+        if (w === early || !left) continue;
+        const text = T.toGo(short(Math.max(0.1, left)));
+        const size = text.length * 7.2 + 8;
+        const room = x(L) - cx - 12;
+        // Beside the walker when the road left is long enough, otherwise behind them, and from the kerb if that is short too.
+        const spot = room > size ? `x="${cx + 12 + room / 2}" y="${cy - 7}" text-anchor="middle"`
+          : cx - 6 - size > x(0) ? `x="${cx - 6}" y="${cy + 19}" text-anchor="end"` : `x="${x(0) + 6}" y="${cy + 19}"`;
+        if (room > 6) out += `<path d="M${cx + 9} ${cy}H${x(L) - 2}" stroke="${caught ? "#b93822" : "#111827"}" stroke-width="2"/>`;
+        out += `<text ${spot} font-size="13" font-weight="700" style="fill:${caught ? "#8f2817" : "var(--ink)"};paint-order:stroke;stroke:#fff;stroke-width:3px">${text}</text>`;
+      }
+    }
+    const svg = $("chart");
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.setAttribute("height", height);
+    svg.innerHTML = out;
+  }
+
+  function update() {
+    const T = COPY[lang];
+    const pace = Number($("pace").value);
+    const c = tightest[signal];
+    const late = walker(c, pace, c.walk_s);
+    const early = walker(c, pace, 0);
+    $("paceOut").textContent = `${n(pace, 2)} m/s`;
+    $("pace").setAttribute("aria-valuetext", `${n(pace, 2)} m/s`);
+    for (const b of $("paces").children) b.setAttribute("aria-pressed", String(Number(b.dataset.pace) === pace));
+    $("place").textContent = T.place(signal, T.places[signal], c);
+
+    const overrun = late.ends - late.clearanceEnds;
+    const affected = overrun > 1e-9 ? ` <small>${T.affected(short(Math.max(0.1, Math.min(c.walk_s, overrun))), short(c.walk_s))}</small>` : "";
+    const law = late.ends > late.crossStarts + 1e-9 ? ` <small>${T.law}</small>` : "";
+    const html = `<dt>${KEY.late}${T.late}</dt><dd>${describe(T, late)}${affected}${law}</dd><dt>${KEY.early}${T.early}</dt><dd>${describe(T, early)}</dd>`;
+    if ($("starts").innerHTML !== html) $("starts").innerHTML = html;
+
+    const cycle = DATA.shortest_cycle_s[signal][DATA.shortest_cycle_s.speeds_ms.indexOf(pace)];
+    const need = Math.ceil(c.length_m / pace - 1e-9);
+    $("wait").innerHTML = T.wait(signal, need, short(c.clearance_s), short(cycle), cycle <= DATA.cycle_s);
+    drawChart(T, c, late, early, pace);
+  }
+
+  function costTable(T) {
+    const plans = ["EXP-00", "EXP-02"];
+    const rows = Object.entries(T.costRows).map(([key, name]) => `<tr><th scope="row">${name}</th>${plans.map((p) => {
+      const d = DATA.cost[p][key];
+      const dec = Math.abs(d.change_s) < 10 ? 1 : 0;
+      return `<td><b>${d.change_s < 0 ? "" : "+"}${n(d.change_s, dec)} s</b> ±&nbsp;${n(d.ci95_s, dec)}<span>${Math.abs(d.change_s) > d.ci95_s ? T.costCell(d) : T.unclear}</span></td>`;
+    }).join("")}</tr>`).join("");
+    return `<table><thead><tr>${T.costCols.map((h) => (h ? `<th scope="col">${h}</th>` : "<td></td>")).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function cycleTable(T) {
+    const speeds = [1.2, 1.1, 1.0, 0.9, 0.8, 0.7];
+    const { speeds_ms: all, ...signals } = DATA.shortest_cycle_s;
+    const body = Object.entries(signals).map(([s, values]) => {
+      const cells = tightest[s]
+        ? speeds.map((v) => {
+            const value = values[all.indexOf(v)];
+            return value > DATA.cycle_s ? `<td class="over">${short(value)}<span>${T.over}</span></td>` : `<td>${short(value)}</td>`;
+          }).join("")
+        : `<td colspan="${speeds.length}">${T.none}</td>`;
+      return `<tr><th scope="row">${s}</th>${cells}</tr>`;
+    }).join("");
+    return `<table><thead><tr><td></td>${speeds.map((v) => `<th scope="col" class="num">${n(v, 1)}<br>m/s</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  function moreHtml(T) {
+    const rows = DATA.crossings.map((c) => `<tr><th scope="row">${c.signal}</th><td>${c.streets.join(" + ")}</td>
+      <td class="num">${n(c.length_m, 1)} m</td><td class="num">${n(c.walk_s, 1)} s</td><td class="num">${n(c.clearance_s, 0)} s</td>
+      <td class="num">${n(c.cross_traffic_after_walk_s, 1)} s</td><td class="num">${n(c.slowest_safe_pace_ms, 2)} m/s</td></tr>`).join("");
+    return `<ul>${T.limits().map((l) => `<li>${l}</li>`).join("")}</ul>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-labelledby="moreTitle"><table><thead><tr>${T.cols.map((h, i) => `<th scope="col"${i > 1 ? ' class="num"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function render() {
+    const T = COPY[lang];
+    document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+    document.title = `${T.title} · Santo André`;
+    $("btnPt").setAttribute("aria-pressed", String(lang === "pt"));
+    $("btnEn").setAttribute("aria-pressed", String(lang === "en"));
+    $("brand").textContent = "Santo André · Av. Pereira Barreto & Corredor ABD";
+    $("brand").href = `index.html?lang=${lang}`;
+    $("title").textContent = T.title;
+    $("lead").innerHTML = T.lead();
+    $("note").textContent = T.note;
+    $("paceLabel").textContent = T.pace;
+    $("signalLabel").textContent = T.signal;
+    $("caption").textContent = T.caption;
+    $("paces").innerHTML = T.paces.map(([v, text]) => `<button type="button" class="pill" data-pace="${v}"><b>${n(v, v === 0.75 ? 2 : 1)}</b>${text}</button>`).join("");
+    $("signals").innerHTML = Object.keys(tightest).map((s) =>
+      `<label class="pill"><input type="radio" name="signal" value="${s}"${s === signal ? " checked" : ""} />${s}</label>`).join("");
+    for (const id of ["costTitle", "costSub", "cycleTitle", "moreTitle"]) $(id).textContent = T[id];
+    const s09 = DATA.s09_as_mapped;
+    const lost = (who) => ["EXP-00", "EXP-02"].map((p) => n(s09.cost[p][who].change_s, 0));
+    const mapped = n(s09.mapped_m, 1);
+    $("costNote").textContent = T.costNote(n(s09.drawn_m, 1), mapped, lost("car"), lost("bus_passenger"));
+    $("cycleSub").textContent = T.cycleSub(mapped, short(s09.shortest_cycle_s[DATA.shortest_cycle_s.speeds_ms.indexOf(0.7)]));
+    $("cost").innerHTML = costTable(T);
+    $("cycle").innerHTML = cycleTable(T);
+    $("more").innerHTML = moreHtml(T);
+    update();
+  }
+
+  $("pace").addEventListener("input", update);
+  $("paces").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) { $("pace").value = b.dataset.pace; update(); }
+  });
+  $("signals").addEventListener("change", (e) => { signal = e.target.value; update(); });
+  $("btnPt").addEventListener("click", () => { lang = "pt"; render(); });
+  $("btnEn").addEventListener("click", () => { lang = "en"; render(); });
+  let lastWidth = 0;
+  new ResizeObserver(([entry]) => {
+    if (Math.abs(entry.contentRect.width - lastWidth) < 1) return;
+    lastWidth = entry.contentRect.width;
+    update();
+  }).observe($("chart").parentElement);
+  render();
+})();
+</script>
+</body>
+</html>

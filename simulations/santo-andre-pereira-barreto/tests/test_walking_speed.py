@@ -1,0 +1,196 @@
+"""
+Tests for the walking speed behind the crossing times (scripts/walking_speed.py).
+
+Expected values are worked out by hand on a small made-up junction, so they do not depend on the
+road network. One live SUMO run then checks the signal times on the real network.
+
+Run via: uv run pytest -q
+"""
+from __future__ import annotations
+
+import csv
+import json
+import xml.etree.ElementTree as ET
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+import traci
+
+from scripts.walking_speed import (
+    CYCLE_S,
+    RUNS_CSV,
+    SUMMARY_JSON,
+    WEB_DATA_JS,
+    build_summary,
+    crossing_windows,
+    load_topology,
+    paired_cost,
+    shortest_cycle_s,
+    web_payload,
+)
+from src import run_experiments
+from src.signals import build_clean_cycle_phases, build_tls_additional_file
+
+ROOT = Path(__file__).resolve().parent.parent
+NET_FILE = ROOT / "net" / "pereira_barreto.net.xml"
+TOPO_FILE = ROOT / "data" / "processed" / "corridor_topology.json"
+
+# Links 0 and 1 are the avenue, link 2 is a side street and link 3 is a 9 m crossing of the avenue.
+# The avenue takes ceil((30 + 4.5) / 11) = 4 s of all-red and the side street the 3 s minimum.
+JUNCTION = {
+    "tls_id": "made_up",
+    "num_links": 4,
+    "is_active_signal": True,
+    "foe_pairs": [[0, 2], [1, 2], [0, 3], [1, 3]],
+    "nb_thru_links": [0],
+    "sb_thru_links": [1],
+    "main_veh_links": [0, 1],
+    "ped_links": [3],
+    "crossing_lengths_m": {"3": 9.0},
+    "via_lengths_m": {"0": 30.0, "1": 30.0, "2": 20.0},
+}
+
+
+def test_clearance_follows_the_walking_speed():
+    # 9 m take 8.2 s at 1.1 m/s, 10 s at 0.9 m/s and 12 s at 0.75 m/s.
+    for speed, clearance in ((1.1, 9.0), (0.9, 10.0), (0.75, 12.0)):
+        phases = build_clean_cycle_phases(JUNCTION, target_cycle_s=58.0, ped_walk_speed_ms=speed)
+        assert [p["duration"] for p in phases if p["kind"] == "ped_clear"] == [clearance]
+        assert sum(p["duration"] for p in phases) == pytest.approx(58.0)
+
+
+def test_shortest_cycle_and_a_cycle_that_is_too_short():
+    # Avenue: 10 s green + 3 s yellow + 4 s all-red. Side street with the crossing: 6 s walk +
+    # clearance + 3 s yellow + 3 s all-red. That is 29 s plus the clearance.
+    assert shortest_cycle_s(JUNCTION, 1.1) == 38.0
+    assert shortest_cycle_s(JUNCTION, 0.9) == 39.0
+    assert shortest_cycle_s(JUNCTION, 0.5) == 47.0
+
+    build_clean_cycle_phases(JUNCTION, target_cycle_s=39.0, ped_walk_speed_ms=0.9)
+    with pytest.raises(ValueError, match="too short"):
+        build_clean_cycle_phases(JUNCTION, target_cycle_s=38.0, ped_walk_speed_ms=0.9)
+
+
+def test_cross_traffic_waits_for_the_clearance_the_yellow_and_the_all_red():
+    # 58 s cycle: 13 s of yellow and all-red leave 45 s of green. The minimums take 10 + 15 s and
+    # the avenue gets 65% of the 20 s left, so its green is 23 s and the walk signal starts at 30 s.
+    phases = build_clean_cycle_phases(JUNCTION, target_cycle_s=58.0)
+    (crossing,) = crossing_windows(JUNCTION, phases)
+    assert crossing["length_m"] == 9.0
+    assert crossing["walk_starts_s"] == 30.0
+    assert crossing["walk_s"] == 13.0
+    assert crossing["clearance_s"] == 9.0
+    assert crossing["cross_traffic_after_walk_s"] == 15.0
+
+
+def test_cost_is_paired_by_seed_and_weighted_by_passengers():
+    def row(seed: int, car_hours: float, wait: float) -> dict:
+        return {
+            "seed": str(seed), "completed_main_cars": "1000", "completed_cross_cars": "800",
+            "veh_hours_car_nb": str(car_hours - 30), "veh_hours_car_sb": "20", "veh_hours_cross": "10",
+            "veh_hours_abd_nb": "2", "veh_hours_abd_sb": "4", "veh_hours_mixed_bus": "1",
+            "ped_mean_wait_s": str(wait),
+        }
+
+    base = [row(1, 100, 60), row(2, 101, 60), row(3, 102, 60)]
+    slow = [row(3, 116, 61), row(1, 110, 61), row(2, 113, 61)]
+    cost = paired_cost(base, slow, {"abd_nb": 40, "abd_sb": 40, "mixed": 10})
+
+    # 1,800 cars: 200, 202 and 204 s each become 220, 226 and 232 s. The differences are 20, 24 and
+    # 28 s: mean 24, deviation 4, and the interval is 4.303 * 4 / sqrt(3).
+    assert cost["car"]["base_s"] == 202.0
+    assert cost["car"]["change_s"] == 24.0
+    assert cost["car"]["ci95_s"] == 9.94
+    # Mid occupancy: 2 h * 70 + 4 h * 40 + 1 h * 35 = 335 h over 4,750 passengers.
+    assert cost["bus_passenger"]["base_s"] == pytest.approx(335 * 3600 / 4750, abs=0.05)
+    assert cost["bus_passenger"]["change_s"] == 0.0
+    assert cost["pedestrian_wait"]["change_s"] == 1.0
+
+
+def test_s09_can_use_the_crossing_length_on_the_map():
+    # OpenStreetMap way 754423611 has two pieces of about 5.9 m and 8.3 m. The simulated network
+    # draws the same crossing 32.4 m long. At 1.1 m/s that is 13 s of clearance instead of 30 s.
+    drawn, mapped = load_topology()["corridor_tls"], load_topology(s09_mapped=True)["corridor_tls"]
+    changed = [
+        (i, before, after)
+        for i, (a, b) in enumerate(zip(drawn, mapped), 1)
+        for before, after in zip(a["crossing_lengths_m"].values(), b["crossing_lengths_m"].values())
+        if before != after
+    ]
+    assert changed == [(9, 32.4, pytest.approx(14.2, abs=0.1))]
+    assert shortest_cycle_s(drawn[8], 1.1) - shortest_cycle_s(mapped[8], 1.1) == 30 - 13
+    assert shortest_cycle_s(drawn[8], 0.9) - shortest_cycle_s(mapped[8], 0.9) == 36 - 16
+
+
+def test_published_runs_repeat_and_nothing_is_out_of_date():
+    """
+    The 1.1 m/s runs on the network as drawn must equal results/runs.csv, and the summary and the
+    page must match the runs.
+    """
+    with (ROOT / "results" / "runs.csv").open(encoding="utf-8") as f:
+        published = {(r["exp_id"], r["seed"]): r for r in csv.DictReader(f)}
+    with RUNS_CSV.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    at_default = [r for r in rows if r["ped_walk_speed_ms"] == "1.1" and r["s09_crossing"] == "drawn"]
+    assert len(at_default) == 40 and len(rows) == 160
+    for r in at_default:
+        old = published[r["exp_id"], r["seed"]]
+        assert {k: v for k, v in r.items() if k in old} == {k: old[k] for k in r if k in old}
+
+    hint = "Run scripts/walking_speed.py again: the network, the plans or the runs changed"
+    summary = json.loads(SUMMARY_JSON.read_text(encoding="utf-8"))
+    assert summary == json.loads(json.dumps(build_summary())), hint
+    assert WEB_DATA_JS.read_text(encoding="utf-8") == web_payload(summary), hint
+
+
+@pytest.mark.parametrize(("speed", "flashing_red"), [(1.1, "13.0"), (1.0, "14.0")])
+def test_a_run_gives_sumo_the_plan_for_its_walking_speed(tmp_path, monkeypatch, speed, flashing_red):
+    # S07 has one crossing, 13.6 m long: 12.4 s at 1.1 m/s and 13.6 s at 1.0 m/s.
+    monkeypatch.setattr(run_experiments, "RAW_RUNS_DIR", tmp_path)
+    monkeypatch.setattr(run_experiments, "SIM_END_S", 1)
+    topo = load_topology()
+    gtfs = json.loads(run_experiments.GTFS_FILE.read_text(encoding="utf-8"))
+    spec = replace(run_experiments.EXPERIMENTS[0], ped_walk_speed_ms=speed)
+    run_experiments.run_single(spec, 42, topo, gtfs)
+
+    s07 = topo["corridor_tls"][6]
+    (link,) = s07["ped_links"]
+    plans = ET.parse(tmp_path / "EXP-00_seed42" / "tls.add.xml").getroot()
+    phases = plans.findall(f"tlLogic[@id='{s07['tls_id']}']/phase")
+    walk = next(i for i, p in enumerate(phases) if p.get("state")[link] == "G")
+    assert phases[walk + 1].get("state")[link] == "r"
+    assert phases[walk + 1].get("duration") == flashing_red
+
+
+def test_signal_times_in_live_sumo(tmp_path):
+    """In SUMO, every crossing's cross traffic must start when crossing_windows says it does."""
+    topo = json.loads(TOPO_FILE.read_text(encoding="utf-8"))
+    plan = tmp_path / "plan.add.xml"
+    build_tls_additional_file(topo, plan, "walk")
+    end = int(CYCLE_S * 2)
+    traci.start([
+        "sumo", "--net-file", str(NET_FILE), "--additional-files", str(plan), "--end", str(end),
+        "--no-step-log", "true", "--no-warnings", "true",
+    ])
+    states: dict[str, list[str]] = {t["tls_id"]: [] for t in topo["corridor_tls"] if t["ped_links"]}
+    try:
+        for _ in range(end - 1):
+            traci.simulationStep()
+            for tid, seen in states.items():
+                seen.append(traci.trafficlight.getRedYellowGreenState(tid))
+    finally:
+        traci.close()
+
+    checked = 0
+    for tls in topo["corridor_tls"]:
+        for c in crossing_windows(tls, build_clean_cycle_phases(tls)) if tls["ped_links"] else []:
+            seen, link = states[tls["tls_id"]], c["link"]
+            foes = {a + b - link for a, b in tls["foe_pairs"] if link in (a, b)}
+            starts = next(i for i in range(1, end) if seen[i - 1][link] == "r" and seen[i][link] == "G")
+            ends = next(i for i in range(starts, end) if seen[i][link] == "r")
+            cross = next(i for i in range(ends, end) if any(seen[i][f] == "G" for f in foes))
+            assert ends - starts == pytest.approx(c["walk_s"], abs=1)
+            assert cross - ends == pytest.approx(c["cross_traffic_after_walk_s"], abs=1)
+            checked += 1
+    assert checked == sum(len(t["crossing_lengths_m"]) for t in topo["corridor_tls"])
