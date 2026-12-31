@@ -1,0 +1,118 @@
+{
+  "epistemic_label": "Demonstrated (Uncalibrated Simulation)",
+  "plans": 40,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "plan_rng_seed": 20261229,
+  "runs": 200,
+  "runs_with_teleport": 3,
+  "runs_with_collision": 3,
+  "runs_with_unfinished_or_uninserted": 0,
+  "metrics": {
+    "veh_hours_total": {
+      "exp00": 133.38,
+      "exp02": 101.45,
+      "random_mean": 136.61,
+      "random_mean_ci95": 4.31,
+      "random_min": 106.08,
+      "random_p10": 115.22,
+      "random_median": 137.75,
+      "random_p90": 153.54,
+      "random_max": 167.66,
+      "plans_below_exp00": 14,
+      "plans_below_exp02": 0,
+      "exp02_vs_exp00_pct": -23.9,
+      "exp02_vs_random_mean_pct": -25.7,
+      "exp02_vs_plan_pct_min_median_max": [
+        -39.5,
+        -26.4,
+        -4.4
+      ]
+    },
+    "person_hours_lost": {
+      "exp00": 564.67,
+      "exp02": 418.75,
+      "random_mean": 543.04,
+      "random_mean_ci95": 16.56,
+      "random_min": 452.33,
+      "random_p10": 482.65,
+      "random_median": 534.06,
+      "random_p90": 614.91,
+      "random_max": 691.51,
+      "plans_below_exp00": 27,
+      "plans_below_exp02": 0,
+      "exp02_vs_exp00_pct": -25.8,
+      "exp02_vs_random_mean_pct": -22.9,
+      "exp02_vs_plan_pct_min_median_max": [
+        -39.4,
+        -21.6,
+        -7.4
+      ]
+    },
+    "trolley_nb_speed_kmh": {
+      "exp00": 19.46,
+      "exp02": 20.84,
+      "random_mean": 19.0,
+      "random_mean_ci95": 0.4,
+      "random_min": 16.04,
+      "random_p10": 17.23,
+      "random_median": 19.05,
+      "random_p90": 20.47,
+      "random_max": 21.46,
+      "plans_below_exp00": 25,
+      "plans_below_exp02": 37,
+      "exp02_vs_exp00_pct": 7.1,
+      "exp02_vs_random_mean_pct": 9.7,
+      "exp02_vs_plan_pct_min_median_max": [
+        -2.9,
+        9.4,
+        29.9
+      ]
+    },
+    "cross_max_queue_veh": {
+      "exp00": 37.2,
+      "exp02": 34.4,
+      "random_mean": 33.43,
+      "random_mean_ci95": 0.7,
+      "random_min": 30.4,
+      "random_p10": 30.98,
+      "random_median": 33.0,
+      "random_p90": 36.64,
+      "random_max": 39.0,
+      "plans_below_exp00": 37,
+      "plans_below_exp02": 27,
+      "exp02_vs_exp00_pct": -7.5,
+      "exp02_vs_random_mean_pct": 2.9,
+      "exp02_vs_plan_pct_min_median_max": [
+        -11.8,
+        4.2,
+        13.2
+      ]
+    },
+    "ped_mean_wait_s": {
+      "exp00": 66.6,
+      "exp02": 65.14,
+      "random_mean": 65.42,
+      "random_mean_ci95": 0.4,
+      "random_min": 62.51,
+      "random_p10": 63.97,
+      "random_median": 65.23,
+      "random_p90": 67.24,
+      "random_max": 67.63,
+      "plans_below_exp00": 31,
+      "plans_below_exp02": 19,
+      "exp02_vs_exp00_pct": -2.2,
+      "exp02_vs_random_mean_pct": -0.4,
+      "exp02_vs_plan_pct_min_median_max": [
+        -3.7,
+        -0.1,
+        4.2
+      ]
+    }
+  }
+}

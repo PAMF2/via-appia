@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 30 turns netconvert guesses between the southbound busway lane and other lanes at S01, S02 and S05..S08.
+     No vehicle in the study drives them, and each one would add a conflict to the signal plan. With all of
+     them, the S05 plan does not fit in 150 s. scripts/import_sensitivity.py shows what this choice changes.
+     The straight southbound movement stays. Edge names are the ones netconvert uses while loading. -->
+<connections>
+    <!-- S01 -->
+    <delete from="-730913826#1" to="936926198#0"/>
+    <delete from="-730913826#1" to="936926197"/>
+    <delete from="-730913826#1" to="730913826#1"/>
+    <delete from="286815751#1" to="-730913830#1"/>
+    <delete from="936927922" to="-730913830#1"/>
+    <delete from="730913830#1" to="-730913830#1"/>
+    <!-- S02 -->
+    <delete from="-730913830#0" to="936927921"/>
+    <delete from="-730913830#0" to="730913830#0"/>
+    <delete from="154252424" to="-722001118#4"/>
+    <delete from="936927920" to="-722001118#4"/>
+    <delete from="722001118#4" to="-722001118#4"/>
+    <!-- S05 -->
+    <delete from="-187399536#0" to="-722001119#2"/>
+    <delete from="-187399536#0" to="153502641#0"/>
+    <delete from="-187399536#0" to="937383963#3"/>
+    <delete from="-187399536#0" to="187399536#0"/>
+    <delete from="154250301" to="-720154500#1"/>
+    <delete from="936927915#0" to="-720154500#1"/>
+    <delete from="720154500#1" to="-720154500#1"/>
+    <!-- S06 -->
+    <delete from="-721646866#7" to="115689606"/>
+    <delete from="-721646866#7" to="115676223#10"/>
+    <delete from="-721646866#7" to="721646866#7"/>
+    <delete from="154416243" to="-721646866#5"/>
+    <delete from="721646866#5" to="-721646866#5"/>
+    <!-- S07 -->
+    <delete from="-721646866#4" to="937295384"/>
+    <delete from="-721646866#4" to="721646866#4"/>
+    <delete from="937295386" to="-721646866#2"/>
+    <delete from="162258712#1" to="-721646866#2"/>
+    <delete from="721646866#2" to="-721646866#2"/>
+    <!-- S08 -->
+    <delete from="-721646866#2" to="721646866#2"/>
+    <delete from="721646866#1" to="-721646866#1"/>
+</connections>

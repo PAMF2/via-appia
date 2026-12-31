@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Loaded after SUMO's own osmNetconvert.typ.xml, which imports every highway=busway way without a
+     oneway tag as one-way. OSM leaves that tag out on the median north of S08, which bus routes use in
+     both directions, and tags lanes=2 on most of it. Only this default changes. -->
+<types>
+    <type id="highway.busway" oneway="false"/>
+</types>

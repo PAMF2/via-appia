@@ -79,6 +79,7 @@ def _build_conflict_free_stages(tls_entry: dict) -> list[dict]:
             tls_entry.get("abd_nb_links", [])
             + tls_entry.get("nb_thru_links", [])
             + tls_entry.get("sb_thru_links", [])
+            + tls_entry.get("abd_sb_links", [])
         )
     )
     stage0_seed = list(dict.fromkeys(main_prio + tls_entry.get("main_veh_links", [])))

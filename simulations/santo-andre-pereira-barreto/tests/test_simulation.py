@@ -82,6 +82,34 @@ def test_real_osm_and_strict_gtfs_corridor_data():
         assert off_corridor not in route_names, f"Off-avenue route {off_corridor} leaked into corridor GTFS"
 
 
+def test_abd_busway_has_one_bus_only_lane_each_way(tmp_path):
+    """OSM tags the median `lanes=2` with no `oneway`: buses must have their own lane in both directions."""
+    import sumolib
+
+    topo = json.loads(TOPO_FILE.read_text(encoding="utf-8"))
+    gtfs = json.loads(GTFS_FILE.read_text(encoding="utf-8"))
+    net = sumolib.net.readNet(str(NET_FILE))
+
+    def lanes_open_to(edge_id: str, vclass: str) -> list:
+        return [ln for ln in net.getEdge(edge_id).getLanes() if ln.allows(vclass)]
+
+    # What the trunk buses of the generated demand really drive on, not only what the topology says
+    rou = tmp_path / "demand.rou.xml"
+    generate_routes_file(topo, gtfs, rou, seed=42)
+    root = ET.parse(rou).getroot()
+    routes = {r.attrib["id"]: r.attrib["edges"].split() for r in root.iter("route") if "id" in r.attrib}
+    for direction in ("nb", "sb"):
+        used = {v.attrib["route"] for v in root.iter("vehicle") if v.attrib["id"].startswith(f"trolley_{direction}_")}
+        assert used, f"No {direction} trunk buses in the demand"
+        for route_id in used:
+            for edge_id in routes[route_id]:
+                assert not lanes_open_to(edge_id, "passenger"), f"{route_id} shares {edge_id} with cars"
+                assert len(lanes_open_to(edge_id, "bus")) == 1, f"{edge_id} is not a single bus lane"
+
+    # Both directions share one median, so the four stations sit on it and not across the car lanes
+    assert all(s["snap_dist_m"] <= 15.0 for s in topo["gtfs_stops_snapped"]["abd_sb"])
+
+
 def test_signal_plans_zero_foes_full_coverage_and_contran_ped_clearance():
     """Verify C4 (0 G/G foes), C5 (CONTRAN Vol. V walk + FDW clearance), C6 (100% link coverage), and all-red clearance."""
     topo = json.loads(TOPO_FILE.read_text(encoding="utf-8"))
