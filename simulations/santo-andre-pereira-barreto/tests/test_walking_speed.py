@@ -141,9 +141,9 @@ def test_cost_is_paired_by_seed_and_weighted_by_passengers():
     slow = [row(3, 116, 61), row(1, 110, 61), row(2, 113, 61)]
     cost = paired_cost(base, slow, {"abd_nb": 40, "abd_sb": 40, "mixed": 10})
 
-    # 1,800 cars: 200, 202 and 204 s each become 220, 226 and 232 s. The differences are 20, 24 and
-    # 28 s: mean 24, deviation 4, and the interval is 4.303 * 4 / sqrt(3). It keeps 3 decimals,
-    # because the page and the text round it again.
+    # The three seeds have the same number of cars, and each car loses 20, 24 or 28 s. The mean of
+    # these losses is 24 s and their standard deviation is 4 s, so the interval must be
+    # 4.303 * 4 / sqrt(3). The function keeps three decimals because the page rounds it again.
     assert cost["car"]["base_s"] == 202.0
     assert cost["car"]["change_s"] == 24.0
     assert cost["car"]["ci95_s"] == 9.937
