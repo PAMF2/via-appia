@@ -23,9 +23,11 @@ from scripts.walking_speed import (
     SUMMARY_JSON,
     WEB_DATA_JS,
     build_summary,
+    cost_with_parts,
     crossing_windows,
     load_topology,
     paired_cost,
+    shared_cycle_s,
     shortest_cycle_s,
     web_payload,
 )
@@ -72,6 +74,20 @@ def test_shortest_cycle_and_a_cycle_that_is_too_short():
         build_clean_cycle_phases(JUNCTION, target_cycle_s=38.0, ped_walk_speed_ms=0.9)
 
 
+def test_shared_cycle_is_the_shortest_5_s_step_that_fits_every_signal():
+    # The junction needs 38 s at 1.1 m/s, 40 s at 0.85 m/s and 47 s at 0.5 m/s.
+    made_up = {"corridor_tls": [JUNCTION]}
+    assert [shared_cycle_s(made_up, v) for v in (1.1, 0.85, 0.5)] == [40.0, 40.0, 50.0]
+
+    signals = [t for t in load_topology()["corridor_tls"] if t["is_active_signal"]]
+    cycle = shared_cycle_s(load_topology(), 0.9)
+    for tls in signals:
+        build_clean_cycle_phases(tls, target_cycle_s=cycle, ped_walk_speed_ms=0.9)
+    with pytest.raises(ValueError, match="too short"):
+        for tls in signals:
+            build_clean_cycle_phases(tls, target_cycle_s=cycle - 5, ped_walk_speed_ms=0.9)
+
+
 @pytest.mark.parametrize(("cycle", "direction", "offset"), [
     (150.0, "NB", 3.0), (155.0, "NB", 153.0), (306.0, "NB", 153.0), (306.0, "BOTH", 153.0),
 ])
@@ -109,15 +125,17 @@ def test_cross_traffic_waits_for_the_clearance_the_yellow_and_the_all_red():
     assert crossing["cross_traffic_after_walk_s"] == 15.0
 
 
-def test_cost_is_paired_by_seed_and_weighted_by_passengers():
-    def row(seed: int, car_hours: float, wait: float) -> dict:
-        return {
-            "seed": str(seed), "completed_main_cars": "1000", "completed_cross_cars": "800",
-            "veh_hours_car_nb": str(car_hours - 30), "veh_hours_car_sb": "20", "veh_hours_cross": "10",
-            "veh_hours_abd_nb": "2", "veh_hours_abd_sb": "4", "veh_hours_mixed_bus": "1",
-            "ped_mean_wait_s": str(wait),
-        }
+def row(seed: int, car_hours: float, wait: float) -> dict:
+    """One made-up run with 1,800 cars, so one car-hour is 2 s per car."""
+    return {
+        "seed": str(seed), "completed_main_cars": "1000", "completed_cross_cars": "800",
+        "veh_hours_car_nb": str(car_hours - 30), "veh_hours_car_sb": "20", "veh_hours_cross": "10",
+        "veh_hours_abd_nb": "2", "veh_hours_abd_sb": "4", "veh_hours_mixed_bus": "1",
+        "ped_mean_wait_s": str(wait),
+    }
 
+
+def test_cost_is_paired_by_seed_and_weighted_by_passengers():
     base = [row(1, 100, 60), row(2, 101, 60), row(3, 102, 60)]
     slow = [row(3, 116, 61), row(1, 110, 61), row(2, 113, 61)]
     cost = paired_cost(base, slow, {"abd_nb": 40, "abd_sb": 40, "mixed": 10})
@@ -131,6 +149,30 @@ def test_cost_is_paired_by_seed_and_weighted_by_passengers():
     assert cost["bus_passenger"]["base_s"] == pytest.approx(335 * 3600 / 4750, abs=0.05)
     assert cost["bus_passenger"]["change_s"] == 0.0
     assert cost["pedestrian_wait"]["change_s"] == 1.0
+
+
+def test_total_cost_is_the_longer_cycle_plus_the_longer_crossing_times():
+    buses = {"abd_nb": 40, "abd_sb": 40, "mixed": 10}
+    published = [row(1, 100, 60), row(2, 101, 60), row(3, 102, 60)]
+    longer_cycle = [row(2, 100, 63), row(3, 98, 62), row(1, 97, 61)]
+    slower_pace = [row(3, 116, 61), row(1, 110, 61), row(2, 113, 61)]
+    cost = cost_with_parts(published, longer_cycle, slower_pace, buses)
+
+    # Seconds per car, seeds 1 to 3: 200, 202, 204, then 194, 200, 196, then 220, 226, 232.
+    # The longer cycle changes them by -6, -2 and -8 s, the crossing times by 26, 26 and 36 s.
+    assert cost["total"]["car"]["change_s"] == 24.0
+    assert cost["longer_cycle"]["car"]["change_s"] == pytest.approx(-16 / 3, abs=0.005)
+    assert cost["longer_crossing_times"]["car"]["change_s"] == pytest.approx(88 / 3, abs=0.005)
+    # Deviations of 3.055 and 5.774 s, times 4.303 / sqrt(3).
+    assert cost["longer_cycle"]["car"]["ci95_s"] == pytest.approx(7.59, abs=0.01)
+    assert cost["longer_crossing_times"]["car"]["ci95_s"] == pytest.approx(14.34, abs=0.01)
+    waits = [cost[k]["pedestrian_wait"]["change_s"] for k in ("total", "longer_cycle", "longer_crossing_times")]
+    assert waits == [1.0, 2.0, -1.0]
+
+    for broken in ((published[:2], longer_cycle, slower_pace), (published, longer_cycle[:2], slower_pace),
+                   (published, longer_cycle, slower_pace[:2]), ([], [], [])):
+        with pytest.raises(ValueError, match="same seeds"):
+            cost_with_parts(*broken, buses)
 
 
 def test_s09_can_use_the_crossing_length_on_the_map():
@@ -150,16 +192,24 @@ def test_s09_can_use_the_crossing_length_on_the_map():
 
 def test_published_runs_repeat_and_nothing_is_out_of_date():
     """
-    The 1.1 m/s runs on the network as drawn must equal results/runs.csv, and the summary and the
-    page must match the runs.
+    The runs of the published plan on the network as drawn must equal results/runs.csv, and the
+    summary and the page must match the runs.
     """
     with (ROOT / "results" / "runs.csv").open(encoding="utf-8") as f:
         published = {(r["exp_id"], r["seed"]): r for r in csv.DictReader(f)}
     with RUNS_CSV.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    at_default = [r for r in rows if r["ped_walk_speed_ms"] == "1.1" and r["s09_crossing"] == "drawn"]
-    assert len(at_default) == 40 and len(rows) == 160
-    for r in at_default:
+    seeds: dict[tuple, set[str]] = {}
+    for r in rows:
+        plan = r["s09_crossing"], r["exp_id"], r["ped_walk_speed_ms"], r["cycle_s"]
+        seeds.setdefault(plan, set()).add(r["seed"])
+    plans = {("1.1", "150.0"), ("1.1", "155.0"), ("0.9", "155.0")}
+    assert set(seeds) == {(c, e, *p) for c in ("drawn", "mapped") for e in ("EXP-00", "EXP-02") for p in plans}
+    assert all(s == {str(n) for n in range(42, 62)} for s in seeds.values()) and len(rows) == 240
+
+    for r in rows:
+        if (r["s09_crossing"], r["ped_walk_speed_ms"], r["cycle_s"]) != ("drawn", "1.1", "150.0"):
+            continue
         old = published[r["exp_id"], r["seed"]]
         assert {k: v for k, v in r.items() if k in old} == {k: old[k] for k in r if k in old}
 
@@ -167,6 +217,11 @@ def test_published_runs_repeat_and_nothing_is_out_of_date():
     summary = json.loads(SUMMARY_JSON.read_text(encoding="utf-8"))
     assert summary == json.loads(json.dumps(build_summary())), hint
     assert WEB_DATA_JS.read_text(encoding="utf-8") == web_payload(summary), hint
+    for costs in (summary["cost"], summary["s09_as_mapped"]["cost"]):
+        for cost in costs.values():
+            for who, total in cost["total"].items():
+                parts = [cost[k][who]["change_s"] for k in ("longer_cycle", "longer_crossing_times")]
+                assert total["change_s"] == pytest.approx(sum(parts), abs=0.011)
 
 
 @pytest.mark.parametrize(("asked", "cycle", "flashing_red"), [
