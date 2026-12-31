@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import csv
 import json
+import xml.etree.ElementTree as ET
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -27,6 +29,7 @@ from scripts.walking_speed import (
     shortest_cycle_s,
     web_payload,
 )
+from src import run_experiments
 from src.signals import build_clean_cycle_phases, build_tls_additional_file
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,6 +142,25 @@ def test_published_runs_repeat_and_nothing_is_out_of_date():
     summary = json.loads(SUMMARY_JSON.read_text(encoding="utf-8"))
     assert summary == json.loads(json.dumps(build_summary())), hint
     assert WEB_DATA_JS.read_text(encoding="utf-8") == web_payload(summary), hint
+
+
+@pytest.mark.parametrize(("speed", "flashing_red"), [(1.1, "13.0"), (1.0, "14.0")])
+def test_a_run_gives_sumo_the_plan_for_its_walking_speed(tmp_path, monkeypatch, speed, flashing_red):
+    # S07 has one crossing, 13.6 m long: 12.4 s at 1.1 m/s and 13.6 s at 1.0 m/s.
+    monkeypatch.setattr(run_experiments, "RAW_RUNS_DIR", tmp_path)
+    monkeypatch.setattr(run_experiments, "SIM_END_S", 1)
+    topo = load_topology()
+    gtfs = json.loads(run_experiments.GTFS_FILE.read_text(encoding="utf-8"))
+    spec = replace(run_experiments.EXPERIMENTS[0], ped_walk_speed_ms=speed)
+    run_experiments.run_single(spec, 42, topo, gtfs)
+
+    s07 = topo["corridor_tls"][6]
+    (link,) = s07["ped_links"]
+    plans = ET.parse(tmp_path / "EXP-00_seed42" / "tls.add.xml").getroot()
+    phases = plans.findall(f"tlLogic[@id='{s07['tls_id']}']/phase")
+    walk = next(i for i, p in enumerate(phases) if p.get("state")[link] == "G")
+    assert phases[walk + 1].get("state")[link] == "r"
+    assert phases[walk + 1].get("duration") == flashing_red
 
 
 def test_signal_times_in_live_sumo(tmp_path):
