@@ -47,7 +47,7 @@ def _via_len_map(tls_entry: dict) -> dict[int, float]:
     return {int(k): float(v) for k, v in tls_entry.get("via_lengths_m", {}).items()}
 
 
-def _build_conflict_free_stages(tls_entry: dict) -> list[dict]:
+def _build_conflict_free_stages(tls_entry: dict, ped_walk_speed_ms: float = PED_WALK_SPEED_MS) -> list[dict]:
     """
     Partition ALL links 0..n_links-1 into strictly foe-free stages via DSATUR graph coloring,
     seeding Stage 0 with primary arterial + Corredor ABD straight movements, then safely
@@ -152,7 +152,7 @@ def _build_conflict_free_stages(tls_entry: dict) -> list[dict]:
     for idx, st in enumerate(raw_sets):
         peds_in_stage = {k for k in st if k in crossings}
         max_len = max((crossings[k] for k in peds_in_stage), default=0.0)
-        ped_clear_s = float(math.ceil(max_len / PED_WALK_SPEED_MS)) if max_len > 0 else 0.0
+        ped_clear_s = float(math.ceil(max_len / ped_walk_speed_ms)) if max_len > 0 else 0.0
         is_primary_main = idx in primary_main_indices
         is_overlap = (not is_primary_main) and bool(st & main_prio_set)
         min_green_s = max(MIN_VEH_GREEN_S, (PED_WALK_MIN_S + ped_clear_s) if ped_clear_s > 0 else MIN_VEH_GREEN_S)
@@ -172,6 +172,7 @@ def build_clean_cycle_phases(
     tls_entry: dict,
     target_cycle_s: float = CYCLE_S,
     main_delta_s: float = 0.0,
+    ped_walk_speed_ms: float = PED_WALK_SPEED_MS,
 ) -> list[dict]:
     """
     Build an exact `target_cycle_s` (150.0s) conflict-free signal cycle with:
@@ -179,9 +180,11 @@ def build_clean_cycle_phases(
       - Exact CONTRAN Vol. V pedestrian walk + Flashing Don't Walk clearance before conflicting greens
       - Standard ITE `(W + L_veh) / v` red clearance (without subtracting yellow) + 3s leading internal_flush on joined clusters
       - Realistic `main_delta_s` reallocation (respecting every stage's minimum green)
+
+    `ped_walk_speed_ms` is the walking speed behind every pedestrian clearance time.
     """
     n_links = tls_entry["num_links"]
-    stages = _build_conflict_free_stages(tls_entry)
+    stages = _build_conflict_free_stages(tls_entry, ped_walk_speed_ms)
     n_stages = len(stages)
     if n_stages == 0:
         return []
@@ -468,6 +471,7 @@ def build_tls_additional_file(
     green_wave_speed_kmh: float | None = None,
     wave_direction: str = "NB",
     offsets_s: dict[str, float] | None = None,
+    ped_walk_speed_ms: float = PED_WALK_SPEED_MS,
 ) -> dict[str, dict]:
     """
     Write a SUMO <additional> XML file defining clean 150.0s conflict-free, CONTRAN + ITE-cleared
@@ -496,7 +500,9 @@ def build_tls_additional_file(
     phases_by_tid: dict[str, list[dict]] = {}
     stage0_green_by_tid: dict[str, float] = {}
     for t in topo["corridor_tls"]:
-        ph = build_clean_cycle_phases(t, target_cycle_s=CYCLE_S, main_delta_s=main_delta_s)
+        ph = build_clean_cycle_phases(
+            t, target_cycle_s=CYCLE_S, main_delta_s=main_delta_s, ped_walk_speed_ms=ped_walk_speed_ms
+        )
         phases_by_tid[t["tls_id"]] = ph
         # Total Stage 0 vehicle green (walk + FDW ped clearance where vehicles remain 'G')
         s0_veh_g = sum(p["duration"] for p in ph if p.get("stage_idx", 0) == 0 and p["kind"] in ("main", "ped_clear"))

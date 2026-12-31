@@ -42,7 +42,7 @@ from src.demand import (
     PED_OCCUPANCY,
     generate_routes_file,
 )
-from src.signals import build_tls_additional_file
+from src.signals import PED_WALK_SPEED_MS, build_tls_additional_file
 
 ROOT = Path(__file__).resolve().parent.parent
 NET_FILE = ROOT / "net" / "pereira_barreto.net.xml"
@@ -75,6 +75,7 @@ class ExperimentSpec:
     stagger_fraction: float = 0.0
     demand_scale: float = 1.0
     offsets_s: dict[str, float] | None = None
+    ped_walk_speed_ms: float = PED_WALK_SPEED_MS
 
 
 EXPERIMENTS: list[ExperimentSpec] = [
@@ -353,6 +354,7 @@ def run_single(spec: ExperimentSpec, seed: int, topo: dict, gtfs: dict, port: in
         green_wave_speed_kmh=spec.green_wave_speed_kmh,
         wave_direction=spec.wave_direction,
         offsets_s=spec.offsets_s,
+        ped_walk_speed_ms=spec.ped_walk_speed_ms,
     )
 
     sumo_cmd = [
