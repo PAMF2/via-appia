@@ -50,8 +50,8 @@ It has two parts: what the longer cycle changes, and what the longer crossing ti
 | Extra time with crossings timed for `0.9 m/s` | `EXP-00`, all signals start together | `EXP-02`, green wave |
 |---|---:|---:|
 | **Each car, time lost per trip** | **`+7.8 ± 5.2 s`** | **`+7.5 ± 4.0 s`** |
-| - from the longer cycle | `-11.7 ± 3.2 s` | `-1.9 ± 3.7 s` |
-| - from the longer crossing times | `+19.5 ± 4.1 s` | `+9.4 ± 4.0 s` |
+| - from the longer cycle | `-11.7 ± 3.1 s` | `-1.9 ± 3.7 s` |
+| - from the longer crossing times | `+19.5 ± 4.0 s` | `+9.4 ± 4.0 s` |
 | **Each bus passenger, time lost per trip** | **`+10.1 ± 2.5 s`** | **`+43.0 ± 2.7 s`** |
 | - from the longer cycle | `-0.9 ± 2.7 s` | `+35.9 ± 2.7 s` |
 | - from the longer crossing times | `+11.1 ± 1.8 s` | `+7.1 ± 2.6 s` |
@@ -95,11 +95,11 @@ We repeated the runs with that crossing timed for `14.2 m`:
 | - from the longer cycle | `-12.1 ± 3.6 s` | `+0.1 ± 3.2 s` |
 | - from the longer crossing times | `+19.2 ± 3.3 s` | `+9.0 ± 2.4 s` |
 | **Each bus passenger, time lost per trip** | **`-2.1 ± 2.9 s`** | **`+30.8 ± 1.8 s`** |
-| - from the longer cycle | `-17.1 ± 2.3 s` | `+20.2 ± 1.6 s` |
+| - from the longer cycle | `-17.1 ± 2.3 s` | `+20.1 ± 1.6 s` |
 | - from the longer crossing times | `+15.0 ± 3.0 s` | `+10.6 ± 1.6 s` |
 | **Each person on foot, mean wait** | **`+3.0 ± 1.5 s`** | **`+2.1 ± 1.9 s`** |
 | - from the longer cycle | `+2.7 ± 1.7 s` | `+1.6 ± 1.7 s` |
-| - from the longer crossing times | `+0.3 ± 0.6 s` | `+0.4 ± 0.5 s` |
+| - from the longer crossing times | `+0.3 ± 0.5 s` | `+0.4 ± 0.5 s` |
 
 The car totals barely move.
 The bus total falls to no clear change in `EXP-00` and to `+30.8 s` in `EXP-02`.

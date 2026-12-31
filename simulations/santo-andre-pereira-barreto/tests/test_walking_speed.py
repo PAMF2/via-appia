@@ -142,10 +142,11 @@ def test_cost_is_paired_by_seed_and_weighted_by_passengers():
     cost = paired_cost(base, slow, {"abd_nb": 40, "abd_sb": 40, "mixed": 10})
 
     # 1,800 cars: 200, 202 and 204 s each become 220, 226 and 232 s. The differences are 20, 24 and
-    # 28 s: mean 24, deviation 4, and the interval is 4.303 * 4 / sqrt(3).
+    # 28 s: mean 24, deviation 4, and the interval is 4.303 * 4 / sqrt(3). It keeps 3 decimals,
+    # because the page and the text round it again.
     assert cost["car"]["base_s"] == 202.0
     assert cost["car"]["change_s"] == 24.0
-    assert cost["car"]["ci95_s"] == 9.94
+    assert cost["car"]["ci95_s"] == 9.937
     # Mid occupancy: 2 h * 70 + 4 h * 40 + 1 h * 35 = 335 h over 4,750 passengers.
     assert cost["bus_passenger"]["base_s"] == pytest.approx(335 * 3600 / 4750, abs=0.05)
     assert cost["bus_passenger"]["change_s"] == 0.0
@@ -162,8 +163,8 @@ def test_total_cost_is_the_longer_cycle_plus_the_longer_crossing_times():
     # Seconds per car, seeds 1 to 3: 200, 202, 204, then 194, 200, 196, then 220, 226, 232.
     # The longer cycle changes them by -6, -2 and -8 s, the crossing times by 26, 26 and 36 s.
     assert cost["total"]["car"]["change_s"] == 24.0
-    assert cost["longer_cycle"]["car"]["change_s"] == pytest.approx(-16 / 3, abs=0.005)
-    assert cost["longer_crossing_times"]["car"]["change_s"] == pytest.approx(88 / 3, abs=0.005)
+    assert cost["longer_cycle"]["car"]["change_s"] == pytest.approx(-16 / 3, abs=0.0005)
+    assert cost["longer_crossing_times"]["car"]["change_s"] == pytest.approx(88 / 3, abs=0.0005)
     # Deviations of 3.055 and 5.774 s, times 4.303 / sqrt(3).
     assert cost["longer_cycle"]["car"]["ci95_s"] == pytest.approx(7.59, abs=0.01)
     assert cost["longer_crossing_times"]["car"]["ci95_s"] == pytest.approx(14.34, abs=0.01)
@@ -222,7 +223,7 @@ def test_published_runs_repeat_and_nothing_is_out_of_date():
         for cost in costs.values():
             for who, total in cost["total"].items():
                 parts = [cost[k][who]["change_s"] for k in ("longer_cycle", "longer_crossing_times")]
-                assert total["change_s"] == pytest.approx(sum(parts), abs=0.011)
+                assert total["change_s"] == pytest.approx(sum(parts), abs=0.0016)
 
 
 def assert_cycle(plans: ET.Element, cycle: float) -> None:

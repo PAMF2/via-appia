@@ -35,97 +35,97 @@ window.CROSSING_DATA = {
     "EXP-00": {
       "total": {
         "car": {
-          "base_s": 173.28,
-          "change_s": 7.77,
+          "base_s": 173.276,
+          "change_s": 7.772,
           "ci95_s": 5.23,
           "change_pct": 4.5
         },
         "bus_passenger": {
-          "base_s": 248.25,
-          "change_s": 10.14,
-          "ci95_s": 2.51,
+          "base_s": 248.254,
+          "change_s": 10.143,
+          "ci95_s": 2.509,
           "change_pct": 4.1
         },
         "bus_passenger_low_occupancy": {
-          "base_s": 249.4,
-          "change_s": 9.06,
-          "ci95_s": 2.65,
+          "base_s": 249.403,
+          "change_s": 9.057,
+          "ci95_s": 2.652,
           "change_pct": 3.6
         },
         "bus_passenger_high_occupancy": {
-          "base_s": 247.64,
-          "change_s": 10.73,
-          "ci95_s": 2.51,
+          "base_s": 247.637,
+          "change_s": 10.727,
+          "ci95_s": 2.514,
           "change_pct": 4.3
         },
         "pedestrian_wait": {
-          "base_s": 65.06,
-          "change_s": 3.32,
-          "ci95_s": 1.69,
+          "base_s": 65.058,
+          "change_s": 3.323,
+          "ci95_s": 1.689,
           "change_pct": 5.1
         }
       },
       "longer_cycle": {
         "car": {
-          "base_s": 173.28,
+          "base_s": 173.276,
           "change_s": -11.72,
-          "ci95_s": 3.15,
+          "ci95_s": 3.146,
           "change_pct": -6.8
         },
         "bus_passenger": {
-          "base_s": 248.25,
-          "change_s": -0.94,
-          "ci95_s": 2.73,
+          "base_s": 248.254,
+          "change_s": -0.939,
+          "ci95_s": 2.735,
           "change_pct": -0.4
         },
         "bus_passenger_low_occupancy": {
-          "base_s": 249.4,
-          "change_s": -3.36,
-          "ci95_s": 2.79,
+          "base_s": 249.403,
+          "change_s": -3.365,
+          "ci95_s": 2.791,
           "change_pct": -1.3
         },
         "bus_passenger_high_occupancy": {
-          "base_s": 247.64,
-          "change_s": 0.36,
-          "ci95_s": 2.72,
+          "base_s": 247.637,
+          "change_s": 0.365,
+          "ci95_s": 2.725,
           "change_pct": 0.1
         },
         "pedestrian_wait": {
-          "base_s": 65.06,
-          "change_s": 2.54,
-          "ci95_s": 1.82,
+          "base_s": 65.058,
+          "change_s": 2.539,
+          "ci95_s": 1.825,
           "change_pct": 3.9
         }
       },
       "longer_crossing_times": {
         "car": {
-          "base_s": 161.56,
-          "change_s": 19.49,
-          "ci95_s": 4.05,
+          "base_s": 161.556,
+          "change_s": 19.493,
+          "ci95_s": 4.048,
           "change_pct": 12.1
         },
         "bus_passenger": {
-          "base_s": 247.32,
-          "change_s": 11.08,
-          "ci95_s": 1.75,
+          "base_s": 247.315,
+          "change_s": 11.082,
+          "ci95_s": 1.754,
           "change_pct": 4.5
         },
         "bus_passenger_low_occupancy": {
-          "base_s": 246.04,
-          "change_s": 12.42,
-          "ci95_s": 1.74,
+          "base_s": 246.038,
+          "change_s": 12.421,
+          "ci95_s": 1.739,
           "change_pct": 5.0
         },
         "bus_passenger_high_occupancy": {
-          "base_s": 248.0,
-          "change_s": 10.36,
-          "ci95_s": 1.85,
+          "base_s": 248.002,
+          "change_s": 10.362,
+          "ci95_s": 1.852,
           "change_pct": 4.2
         },
         "pedestrian_wait": {
-          "base_s": 67.6,
-          "change_s": 0.78,
-          "ci95_s": 0.61,
+          "base_s": 67.597,
+          "change_s": 0.784,
+          "ci95_s": 0.607,
           "change_pct": 1.2
         }
       }
@@ -133,97 +133,97 @@ window.CROSSING_DATA = {
     "EXP-02": {
       "total": {
         "car": {
-          "base_s": 107.14,
-          "change_s": 7.53,
-          "ci95_s": 4.02,
+          "base_s": 107.135,
+          "change_s": 7.528,
+          "ci95_s": 4.016,
           "change_pct": 7.0
         },
         "bus_passenger": {
-          "base_s": 221.18,
-          "change_s": 42.99,
-          "ci95_s": 2.71,
+          "base_s": 221.178,
+          "change_s": 42.985,
+          "ci95_s": 2.708,
           "change_pct": 19.4
         },
         "bus_passenger_low_occupancy": {
           "base_s": 220.18,
-          "change_s": 41.63,
-          "ci95_s": 2.69,
+          "change_s": 41.626,
+          "ci95_s": 2.694,
           "change_pct": 18.9
         },
         "bus_passenger_high_occupancy": {
-          "base_s": 221.71,
-          "change_s": 43.72,
-          "ci95_s": 2.74,
+          "base_s": 221.714,
+          "change_s": 43.716,
+          "ci95_s": 2.737,
           "change_pct": 19.7
         },
         "pedestrian_wait": {
-          "base_s": 65.11,
-          "change_s": 2.18,
-          "ci95_s": 1.95,
+          "base_s": 65.111,
+          "change_s": 2.176,
+          "ci95_s": 1.951,
           "change_pct": 3.3
         }
       },
       "longer_cycle": {
         "car": {
-          "base_s": 107.14,
+          "base_s": 107.135,
           "change_s": -1.87,
-          "ci95_s": 3.68,
+          "ci95_s": 3.683,
           "change_pct": -1.7
         },
         "bus_passenger": {
-          "base_s": 221.18,
-          "change_s": 35.92,
-          "ci95_s": 2.68,
+          "base_s": 221.178,
+          "change_s": 35.924,
+          "ci95_s": 2.683,
           "change_pct": 16.2
         },
         "bus_passenger_low_occupancy": {
           "base_s": 220.18,
-          "change_s": 33.71,
-          "ci95_s": 2.65,
+          "change_s": 33.706,
+          "ci95_s": 2.647,
           "change_pct": 15.3
         },
         "bus_passenger_high_occupancy": {
-          "base_s": 221.71,
-          "change_s": 37.12,
+          "base_s": 221.714,
+          "change_s": 37.115,
           "ci95_s": 2.73,
           "change_pct": 16.7
         },
         "pedestrian_wait": {
-          "base_s": 65.11,
-          "change_s": 1.49,
-          "ci95_s": 1.76,
+          "base_s": 65.111,
+          "change_s": 1.485,
+          "ci95_s": 1.764,
           "change_pct": 2.3
         }
       },
       "longer_crossing_times": {
         "car": {
-          "base_s": 105.27,
-          "change_s": 9.4,
-          "ci95_s": 3.96,
+          "base_s": 105.266,
+          "change_s": 9.397,
+          "ci95_s": 3.955,
           "change_pct": 8.9
         },
         "bus_passenger": {
-          "base_s": 257.1,
-          "change_s": 7.06,
-          "ci95_s": 2.62,
+          "base_s": 257.102,
+          "change_s": 7.062,
+          "ci95_s": 2.622,
           "change_pct": 2.7
         },
         "bus_passenger_low_occupancy": {
-          "base_s": 253.89,
+          "base_s": 253.886,
           "change_s": 7.92,
-          "ci95_s": 2.72,
+          "ci95_s": 2.718,
           "change_pct": 3.1
         },
         "bus_passenger_high_occupancy": {
-          "base_s": 258.83,
+          "base_s": 258.829,
           "change_s": 6.6,
-          "ci95_s": 2.59,
+          "ci95_s": 2.586,
           "change_pct": 2.6
         },
         "pedestrian_wait": {
-          "base_s": 66.6,
-          "change_s": 0.69,
-          "ci95_s": 0.63,
+          "base_s": 66.596,
+          "change_s": 0.691,
+          "ci95_s": 0.626,
           "change_pct": 1.0
         }
       }
@@ -468,97 +468,97 @@ window.CROSSING_DATA = {
       "EXP-00": {
         "total": {
           "car": {
-            "base_s": 176.46,
+            "base_s": 176.458,
             "change_s": 7.07,
-            "ci95_s": 3.3,
+            "ci95_s": 3.299,
             "change_pct": 4.0
           },
           "bus_passenger": {
-            "base_s": 267.7,
-            "change_s": -2.08,
-            "ci95_s": 2.93,
+            "base_s": 267.703,
+            "change_s": -2.077,
+            "ci95_s": 2.931,
             "change_pct": -0.8
           },
           "bus_passenger_low_occupancy": {
-            "base_s": 267.66,
-            "change_s": -2.24,
-            "ci95_s": 3.13,
+            "base_s": 267.656,
+            "change_s": -2.243,
+            "ci95_s": 3.132,
             "change_pct": -0.8
           },
           "bus_passenger_high_occupancy": {
-            "base_s": 267.73,
-            "change_s": -1.99,
-            "ci95_s": 2.86,
+            "base_s": 267.729,
+            "change_s": -1.987,
+            "ci95_s": 2.857,
             "change_pct": -0.7
           },
           "pedestrian_wait": {
-            "base_s": 64.73,
-            "change_s": 2.96,
-            "ci95_s": 1.52,
+            "base_s": 64.734,
+            "change_s": 2.956,
+            "ci95_s": 1.521,
             "change_pct": 4.6
           }
         },
         "longer_cycle": {
           "car": {
-            "base_s": 176.46,
-            "change_s": -12.09,
-            "ci95_s": 3.61,
+            "base_s": 176.458,
+            "change_s": -12.091,
+            "ci95_s": 3.615,
             "change_pct": -6.9
           },
           "bus_passenger": {
-            "base_s": 267.7,
-            "change_s": -17.1,
-            "ci95_s": 2.33,
+            "base_s": 267.703,
+            "change_s": -17.095,
+            "ci95_s": 2.333,
             "change_pct": -6.4
           },
           "bus_passenger_low_occupancy": {
-            "base_s": 267.66,
-            "change_s": -18.48,
-            "ci95_s": 2.19,
+            "base_s": 267.656,
+            "change_s": -18.485,
+            "ci95_s": 2.195,
             "change_pct": -6.9
           },
           "bus_passenger_high_occupancy": {
-            "base_s": 267.73,
-            "change_s": -16.35,
-            "ci95_s": 2.44,
+            "base_s": 267.729,
+            "change_s": -16.349,
+            "ci95_s": 2.438,
             "change_pct": -6.1
           },
           "pedestrian_wait": {
-            "base_s": 64.73,
-            "change_s": 2.67,
-            "ci95_s": 1.71,
+            "base_s": 64.734,
+            "change_s": 2.667,
+            "ci95_s": 1.706,
             "change_pct": 4.1
           }
         },
         "longer_crossing_times": {
           "car": {
-            "base_s": 164.37,
-            "change_s": 19.16,
-            "ci95_s": 3.25,
+            "base_s": 164.367,
+            "change_s": 19.161,
+            "ci95_s": 3.254,
             "change_pct": 11.7
           },
           "bus_passenger": {
-            "base_s": 250.61,
-            "change_s": 15.02,
-            "ci95_s": 2.97,
+            "base_s": 250.608,
+            "change_s": 15.019,
+            "ci95_s": 2.966,
             "change_pct": 6.0
           },
           "bus_passenger_low_occupancy": {
-            "base_s": 249.17,
-            "change_s": 16.24,
-            "ci95_s": 3.19,
+            "base_s": 249.171,
+            "change_s": 16.242,
+            "ci95_s": 3.194,
             "change_pct": 6.5
           },
           "bus_passenger_high_occupancy": {
             "base_s": 251.38,
-            "change_s": 14.36,
-            "ci95_s": 2.88,
+            "change_s": 14.362,
+            "ci95_s": 2.876,
             "change_pct": 5.7
           },
           "pedestrian_wait": {
-            "base_s": 67.4,
-            "change_s": 0.29,
-            "ci95_s": 0.55,
+            "base_s": 67.401,
+            "change_s": 0.289,
+            "ci95_s": 0.547,
             "change_pct": 0.4
           }
         }
@@ -566,97 +566,97 @@ window.CROSSING_DATA = {
       "EXP-02": {
         "total": {
           "car": {
-            "base_s": 105.51,
-            "change_s": 9.08,
+            "base_s": 105.512,
+            "change_s": 9.075,
             "ci95_s": 3.58,
             "change_pct": 8.6
           },
           "bus_passenger": {
-            "base_s": 238.83,
-            "change_s": 30.78,
-            "ci95_s": 1.79,
+            "base_s": 238.829,
+            "change_s": 30.784,
+            "ci95_s": 1.792,
             "change_pct": 12.9
           },
           "bus_passenger_low_occupancy": {
-            "base_s": 236.64,
-            "change_s": 30.36,
-            "ci95_s": 1.83,
+            "base_s": 236.636,
+            "change_s": 30.365,
+            "ci95_s": 1.829,
             "change_pct": 12.8
           },
           "bus_passenger_high_occupancy": {
-            "base_s": 240.01,
-            "change_s": 31.01,
-            "ci95_s": 1.82,
+            "base_s": 240.007,
+            "change_s": 31.009,
+            "ci95_s": 1.815,
             "change_pct": 12.9
           },
           "pedestrian_wait": {
-            "base_s": 64.86,
-            "change_s": 2.05,
-            "ci95_s": 1.92,
+            "base_s": 64.857,
+            "change_s": 2.052,
+            "ci95_s": 1.922,
             "change_pct": 3.2
           }
         },
         "longer_cycle": {
           "car": {
-            "base_s": 105.51,
-            "change_s": 0.06,
-            "ci95_s": 3.23,
+            "base_s": 105.512,
+            "change_s": 0.058,
+            "ci95_s": 3.235,
             "change_pct": 0.1
           },
           "bus_passenger": {
-            "base_s": 238.83,
-            "change_s": 20.15,
-            "ci95_s": 1.62,
+            "base_s": 238.829,
+            "change_s": 20.148,
+            "ci95_s": 1.616,
             "change_pct": 8.4
           },
           "bus_passenger_low_occupancy": {
-            "base_s": 236.64,
-            "change_s": 19.04,
-            "ci95_s": 1.64,
+            "base_s": 236.636,
+            "change_s": 19.038,
+            "ci95_s": 1.639,
             "change_pct": 8.0
           },
           "bus_passenger_high_occupancy": {
-            "base_s": 240.01,
-            "change_s": 20.74,
-            "ci95_s": 1.64,
+            "base_s": 240.007,
+            "change_s": 20.744,
+            "ci95_s": 1.638,
             "change_pct": 8.6
           },
           "pedestrian_wait": {
-            "base_s": 64.86,
-            "change_s": 1.63,
-            "ci95_s": 1.73,
+            "base_s": 64.857,
+            "change_s": 1.629,
+            "ci95_s": 1.735,
             "change_pct": 2.5
           }
         },
         "longer_crossing_times": {
           "car": {
-            "base_s": 105.57,
-            "change_s": 9.02,
-            "ci95_s": 2.44,
+            "base_s": 105.569,
+            "change_s": 9.018,
+            "ci95_s": 2.442,
             "change_pct": 8.5
           },
           "bus_passenger": {
-            "base_s": 258.98,
-            "change_s": 10.64,
-            "ci95_s": 1.64,
+            "base_s": 258.976,
+            "change_s": 10.636,
+            "ci95_s": 1.637,
             "change_pct": 4.1
           },
           "bus_passenger_low_occupancy": {
-            "base_s": 255.67,
-            "change_s": 11.33,
-            "ci95_s": 1.65,
+            "base_s": 255.674,
+            "change_s": 11.327,
+            "ci95_s": 1.647,
             "change_pct": 4.4
           },
           "bus_passenger_high_occupancy": {
-            "base_s": 260.75,
-            "change_s": 10.27,
-            "ci95_s": 1.66,
+            "base_s": 260.751,
+            "change_s": 10.265,
+            "ci95_s": 1.658,
             "change_pct": 3.9
           },
           "pedestrian_wait": {
-            "base_s": 66.49,
-            "change_s": 0.42,
-            "ci95_s": 0.47,
+            "base_s": 66.486,
+            "change_s": 0.423,
+            "ci95_s": 0.469,
             "change_pct": 0.6
           }
         }

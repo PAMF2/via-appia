@@ -163,9 +163,11 @@ def paired_cost(base: list[dict], slow: list[dict], buses: dict[str, int]) -> di
         before = [measure(base_by_seed[s]) for s in sorted(base_by_seed)]
         change = [measure(slow_by_seed[s]) - measure(base_by_seed[s]) for s in sorted(base_by_seed)]
         out[name] = {
-            "base_s": round(statistics.mean(before), 2),
-            "change_s": round(statistics.mean(change), 2),
-            "ci95_s": _ci95(change),
+            # The page and the text round these to 1 decimal, so keep 3. _ci95 rounds to 2 decimals for
+            # the published results, so it gets milliseconds here.
+            "base_s": round(statistics.mean(before), 3),
+            "change_s": round(statistics.mean(change), 3),
+            "ci95_s": round(_ci95([1000.0 * c for c in change]) / 1000.0, 3),
             "change_pct": round(statistics.mean(change) / statistics.mean(before) * 100.0, 1),
         }
     return out
