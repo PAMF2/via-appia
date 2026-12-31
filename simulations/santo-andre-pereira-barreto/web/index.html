@@ -148,6 +148,7 @@
     padding: 15px 18px; margin-bottom: 16px; font-size: 13.5px; color: var(--muted); line-height: 1.5;
   }
   .next-box strong { color: var(--ink); }
+  .next-box a { color: var(--teal-dark); font-weight: 700; }
 
   /* Collapsed Technical Drawer (ALL rigorous engineering details preserved here) */
   details.tech-drawer {
@@ -231,6 +232,7 @@
   </section>
 
   <div class="next-box" id="nextBox"></div>
+  <div class="next-box"><a id="crossingLink"></a></div>
 
   <details class="tech-drawer">
     <summary id="techSummary"></summary>
@@ -339,6 +341,7 @@
         "EXP-06": "<b>Maior ganho sem obra viária:</b> somando a Onda Verde com prioridade ao ônibus e ~1 em cada 10 carros saindo 15 min antes/depois (ex.: Paço Municipal, escolas e Shopping ABC), o tempo perdido cai pela metade (−52%) mantendo o Corredor ABD rápido (+7%)."
       },
       nextBox: "<strong>Próximo passo com a Prefeitura:</strong> Já usamos o mapa real das ruas (OpenStreetMap) e as 6 linhas e 4 estações reais do Corredor ABD (ARTESP). Assim que a DET liberar as contagens de carros e os tempos atuais dos 9 semáforos (protocolo LAI <b>nº 12001820269</b>), recalibramos a simulação para os números reais de Santo André.",
+      crossingLink: "Até onde chega quem anda mais devagar antes de cada semáforo mudar?",
       techSummary: "Ver estudo técnico completo (9 cenários, metodologia, limitações e auditoria)",
       techCaveat: "<b>Notas metodológicas completas (v0.5):</b> Os percentuais comparam contra um plano de referência hipotético sem sincronia (ciclo 150s, offset 0s) próximo da capacidade (S05 gasta ~63s/ciclo em amarelo e vermelho-total ITE, amplificando quedas percentuais) e volumes de carros/pedestres não calibrados. No OpenStreetMap, a canaleta central do ABD ao norte da Caminho do Pilar só está mapeada no sentido Centro (NB), então o sentido SBC (SB*) roda em faixa mista aqui (na vida real o ABD é segregado nos dois sentidos). A viabilidade prática de escalonar ~9,8% dos carros do corredor (15% do miolo de 30 min, média 115,5 carros) não é modelada. A prioridade TSP isolada (EXP-04 vs EXP-02) não gera ganho de velocidade no ABD NB segregado (−0,09 ± 0,13 km/h, nulo); seu ganho vem de carros e ônibus em faixa mista ao custo de +2,5s para pedestres.",
       techAudit: "<b>Auditoria de segurança e reprodutibilidade (180 rodadas SUMO, 20 sementes 42–61):</b> 9 semáforos ativos (ciclo 150s; S04 travessia de pedestres; S10 fim de trecho sem controle), 100% das faixas e travessias servidas, 0 conflitos de foes, CONTRAN Vol. V + vermelho-total padrão ITE (W+4,5)/11 sem descontar amarelo + limpeza interna de 3s em S08, 15 rotas puras de pedestre verificadas ao vivo no TraCI (0 travessias não semaforizadas), CRN nas entradas de demanda e --collision.check-junctions true. Resultado: 140/140 rodadas normais publicadas com 0 teleportes e 0 colisões (0 viagens inacabadas em 180/180). Em 140 rodadas inéditas de validação (sementes 62–81), 138/140 foram limpas (1 toque de 5 cm em meio de quadra EXP-02 s67 e 1 sobreposição de saída no verde dentro da S03 EXP-00 s81 — taxa residual ~1–1,5%). No estresse +25% (EXP-07/08): 1 carro-pedestre por refluxo em S08 (EXP-07 s42) e 3 raspões em S06 (EXP-07 s51/s52, EXP-08 s56). Telemetria de simulação não substitui certificação de campo.",
@@ -418,6 +421,7 @@
         "EXP-06": "<b>Biggest gain without roadwork:</b> combining the Green Wave with bus priority and ~1 in 10 drivers leaving 15 min earlier/later (e.g., City Hall, schools, Shopping ABC) cuts traffic delay in half (−52%) while keeping Corredor ABD fast (+7%)."
       },
       nextBox: "<strong>Next step with City Hall:</strong> We already use real streets (OpenStreetMap) and real Corredor ABD schedules and stations (ARTESP). Once DET provides real traffic counts and live signal timing plans (LAI <b>#12001820269</b>), we plug them straight in to calibrate exact real-world numbers.",
+      crossingLink: "How far does a slower walker get before each signal changes?",
       techSummary: "View full technical report (all 9 scenarios, methodology, caveats & audit)",
       techCaveat: "<b>Full methodological caveats (v0.5):</b> Every percentage compares against a hypothetical unsynced reference plan (150s cycle, offset 0s) near capacity (S05 spends ~63s/cycle on yellow and standard ITE all-red clearance, amplifying percentage drops) using uncalibrated car/pedestrian assumptions. OpenStreetMap maps the central Corredor ABD busway one-way NB north of S08, so SB trunk buses (SB*) run in mixed car lanes here (the real Corredor ABD is segregated both ways). Real-world institutional achievability of shifting ~9.8% of corridor cars (15% of core-peak, 20-seed mean 115.5 cars) is not modeled. Isolated TSP (EXP-04 vs EXP-02) shows no speed gain for segregated NB ABD (−0.09 ± 0.13 km/h, null); its vehicle/person-hour gain comes via cars and mixed-lane SB buses at +2.5s pedestrian wait.",
       techAudit: "<b>Safety & reproducibility audit (180 SUMO runs, 20 committed seeds 42–61):</b> 9 active signals (150s cycle; S04 mid-block ped crossing; S10 uncontrolled 2-link end node), 100% of links served, 0 foe-matrix conflicts, CONTRAN Vol. V ped clearance + standard ITE (W+4.5)/11 red clearance without subtracting yellow + 3s leading internal_flush at S08, 15 TraCI-verified pure-signalized ped routes (0 unsignalized crossings), CRN on all demand inputs, and --collision.check-junctions true. Result: 140/140 committed normal runs finished with 0 teleports & 0 collisions (0 unfinished trips in 180/180). Across 140 fresh holdout normal runs (seeds 62–81), 138/140 were clean (EXP-02 s67 5 cm mid-block nudge; EXP-00 s81 same-lane diverge overlap inside joined S03 during green, not a signal conflict — residual rate ~1–1.5%). Stress runs (+25%, EXP-07/08): 1 spillback car-pedestrian hit at S08 (EXP-07 s42) + 3 stopped side-swipes at S06 (EXP-07 s51/s52, EXP-08 s56). Simulation telemetry is not a field safety guarantee.",
@@ -640,6 +644,8 @@
 
       $("takeaway").innerHTML = T.takeaways[selectedId];
       $("nextBox").innerHTML = T.nextBox;
+      $("crossingLink").textContent = T.crossingLink;
+      $("crossingLink").href = `crossing.html?lang=${lang}`;
       $("techSummary").textContent = T.techSummary;
 
       // Full Technical Audit Drawer (closed by default, 100% preserved)
