@@ -64,10 +64,13 @@ A change smaller than its interval is too small to tell from zero.
 The parts can miss the total by `0.1 s` because of rounding.
 
 - **The longer crossing times cost time in every row.**
-  Cars pay the most, and people on foot wait less than 1 s longer because of them.
+  When all signals start together, each car pays more than each bus passenger, `19.5 s` and `11.1 s`.
+  On the green wave the two are too close to tell apart.
+  People on foot wait less than 1 s longer on average.
 - **The longer cycle helps cars when all signals start together.**
-  At `S05`, yellow and all-red take `69 s` of every cycle, whatever its length.
-  The 5 s more are all green: `86 s` instead of `81 s`.
+  At `S05`, changing from one movement to the next takes `69 s` of every cycle, whatever its length.
+  Other movements keep their green during 43 of them.
+  The 5 s more all go to the green phases, which get `86 s` instead of `81 s`.
   That is probably why each car loses `11.7 s` less.
   So `150 s` was not the best cycle for cars there, and the total would be higher against a published plan of `155 s`.
 - **Most of the bus cost on the green wave comes from the longer cycle.**
@@ -86,8 +89,9 @@ The bus figure also depends on one crossing at `S09`.
 The network draws it at a slant, `32.4 m` long.
 Its line on [OpenStreetMap](https://www.openstreetmap.org/way/754423611) is `14.2 m` long.
 That line runs from the middle of one branch of Av. Lauro Gomes to the middle of the other, with an island between them.
-The four lanes alone are 12.8 m wide at the network's 3.2 m per lane.
-We repeated the runs with that crossing timed for `14.2 m`:
+From kerb to kerb the walk is longer.
+With half a branch more at each end, at the network's 3.2 m per lane, it would be about `21 m`.
+We repeated the runs with that crossing timed for `14.2 m`, so the two sets of runs are a low and a high case:
 
 | Extra time, with the `S09` crossing timed for `14.2 m` | `EXP-00` | `EXP-02` |
 |---|---:|---:|
@@ -104,6 +108,7 @@ We repeated the runs with that crossing timed for `14.2 m`:
 The car totals barely move.
 The bus total falls to no clear change in `EXP-00` and to `+30.8 s` in `EXP-02`.
 The part from the longer crossing times is steadier: `7` to `15 s` for each bus passenger in all four cases.
+With `14.2 m`, it is not clear in either plan that cars pay more of it than bus passengers.
 
 In all 240 runs every trip finished and no run had a teleport.
 One run had a collision: the slower plan in `EXP-00` with the `S09` crossing timed for `14.2 m`, seed 53.
