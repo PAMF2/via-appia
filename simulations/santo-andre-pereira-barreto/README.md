@@ -101,6 +101,23 @@ These numbers belong to the published import. [Their size depends on it](#what-h
 
 ---
 
+## What does the green wave change for each vehicle?
+
+Open [`web/lines.html`](web/lines.html) in a browser to see one simulated rush hour (seed `42`) drawn twice, with all signals starting together (`EXP-00`) and with the green wave (`EXP-02`). Each car and each bus is a line. A flat line is a vehicle standing still, and you can follow any of them in both runs.
+
+| Trips with the green wave, seed `42` | Sooner | Later | Unchanged | Change in mean time lost per trip | Same change over the 20 seeds: mean (lowest to highest) |
+|---|---:|---:|---:|---:|---:|
+| Toward Centro, 640 cars | 610 | 27 | 3 | `-193 s` | `-194 s` (`-238` to `-176`) |
+| Toward Centro, 46 buses | 28 | 18 | 0 | `-35 s` | `-45 s` (`-59` to `-32`) |
+| Toward São Bernardo, 540 cars | 350 | 181 | 9 | `-7 s` | `-9 s` (`-15` to `-4`) |
+| Toward São Bernardo, 47 buses | 14 | 25 | 8 | `+24 s` | `+17 s` (`+9` to `+32`) |
+
+- **Busway buses toward São Bernardo lose more time with the wave in all 20 seeds.** The other three groups lose less time in all 20.
+- **This run is ordinary for cars and a bad one for buses.** Busway buses did better than here in 16 of the other 19 seeds toward Centro and in 17 toward São Bernardo.
+- **How to read the columns:** the counts compare trip times and include route `196`. The time lost is for busway buses only. The size of these changes [depends on the import](#what-holds-and-what-depends-on-the-import) too.
+
+---
+
 ## Does the result depend on the starting offsets?
 
 `EXP-00` starts all nine signals at the same instant. That is one particular plan, so we also compared the green wave with **40 random offset plans** (5 seeds each, 200 runs). Green splits, the cycle and the trips stayed the same.
@@ -153,6 +170,7 @@ uv sync
 uv run python scripts/fetch_real_data.py     # Download OSM XML & strict ARTESP GTFS
 uv run python scripts/build_network.py       # Export network, foes, ped routes & GTFS stops
 uv run python -m src.run_experiments         # Run EXP-00..08 across 20 seeds (180 runs)
+uv run python scripts/export_trajectories.py # Export every vehicle of seed 42 for web/lines.html (2 runs)
 uv run python scripts/offset_sensitivity.py       # Compare EXP-02 with 40 random offset plans (200 runs)
 uv run python scripts/plot_offset_sensitivity.py  # Redraw the offset figure
 uv run python scripts/import_sensitivity.py       # Undo the import choices one by one (250 runs)
