@@ -52,7 +52,10 @@ def load_pr(sim_root: Path):
 def _job(args: tuple[str, int, str, int, int]) -> tuple[dict, list[dict]]:
     sim_root, delta, exp_id, shift, seed = args
     bsc = load_pr(Path(sim_root))
-    original = bsc.generate_routes_file
+    # A pool worker runs many jobs in one process: always wrap the pull request's own
+    # function, never an earlier wrapper (that would add the delta more than once).
+    original = getattr(bsc, "_review_original_generate", bsc.generate_routes_file)
+    bsc._review_original_generate = original
 
     def with_dwell(*a, **kw):
         meta = original(*a, **kw)

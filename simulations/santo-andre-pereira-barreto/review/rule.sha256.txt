@@ -2,3 +2,20 @@ rule.md sha256: 0259c2204a258f722011b841cee38c7ee2a3026a6f492bf9b21760fece3ca4af
 dwell_check.py sha256: 2cf70c68a3929dbbd554e3e1d2bba85f80a0052cae6a8ab114a2c686ae09a817
 recorded (UTC): 2027-01-01T20:43:21Z
 before: smoke run and the 240 dwell runs
+
+--- after the hash ---
+2027-01-01T21:35:19Z: the 240 dwell runs were started at 2027-01-01T21:24:37Z and stopped by a crash at 21:25:59Z.
+Cause: a bug in dwell_check.py, not in the pull request. Each pool worker wrapped the route generator
+again on every job, so the dwell delta was added once more per job (-8, -16, -24 ...). SUMO refused the
+negative duration on the third job of each worker. 4 runs were printed (dwell -8, EXP-00, shift 0, seeds
+62-65); seeds 64 and 65 had the wrong dwell. No result file was written, no boarding result was computed,
+and none of these runs is used. Log kept as outputs/dwell_log_ABORTED_invalid.txt.
+Change to dwell_check.py: the wrapper now always wraps the pull request's original function (1 line replaced by 4 in _job).
+rule.md is unchanged (same hash). New dwell_check.py sha256: 8b2d0daecc62eb7c5da52730045fcf559d3927bb97d071c5ad90cb68851ae2c6
+The 240 runs have NOT been made with the fixed script (about 65 minutes at 2 runs at a time).
+
+2027-01-01T22:16:02Z: the 240 runs were made with the fixed script, 2027-01-01T21:35:45Z to 22:15:28Z.
+All 240 finished: 0 teleports, 0 collisions, 0 unfinished. No run dropped. Nothing else was changed.
+dwell_check.py sha256 at the runs: 8b2d0daecc62eb7c5da52730045fcf559d3927bb97d071c5ad90cb68851ae2c6
+dwell_result.json sha256: 5fddf697ea8ae900cb97f31928861746a2b381e3ea4afeb83c65de68eec6a2e5
+Local paths in outputs/dwell_log_ABORTED_invalid.txt were shortened; nothing else in it was changed.

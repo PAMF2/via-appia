@@ -1,0 +1,72 @@
+2027-01-01T21:24:37Z
+1/240 dwell-8 EXP-00 shift=+0 seed=62 veh_h=94.76 tele=0 coll=0 stops=86
+2/240 dwell-8 EXP-00 shift=+0 seed=63 veh_h=93.48 tele=0 coll=0 stops=86
+3/240 dwell-8 EXP-00 shift=+0 seed=64 veh_h=101.11 tele=0 coll=0 stops=86
+4/240 dwell-8 EXP-00 shift=+0 seed=65 veh_h=98.27 tele=0 coll=0 stops=86
+Error: Invalid duration or end time is given for a stop on lane '720154502#1_1' in vehicle 'wu_trolley_nb_00'.
+Error: Invalid duration or end time is given for a stop on lane '720154502#1_1' in vehicle 'wu_trolley_nb_00'.
+Quitting (on error).
+Quitting (on error).
+Error: Invalid duration or end time is given for a stop on lane '720154502#1_1' in vehicle 'wu_trolley_nb_00'.
+Error: Invalid duration or end time is given for a stop on lane '720154502#1_1' in vehicle 'wu_trolley_nb_00'.
+Quitting (on error).
+Quitting (on error).
+Error: Invalid duration or end time is given for a stop on lane '720154502#1_1' in vehicle 'wu_trolley_nb_00'.
+Error: Invalid duration or end time is given for a stop on lane '720154502#1_1' in vehicle 'wu_trolley_nb_00'.
+Quitting (on error).
+Quitting (on error).
+Error: Invalid duration or end time is given for a stop on lane '720154502#1_1' in vehicle 'wu_trolley_nb_00'.
+Quitting (on error).
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "<python>\Lib\concurrent\futures\process.py", line 264, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\concurrent\futures\process.py", line 213, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ^^^^^^^^^
+  File "<review>\dwell_check.py", line 73, in _job
+    run_row, stop_rows = bsc.run_sumo_with_stop_log(exp_id, shift, seed, None)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>\simulations\santo-andre-pereira-barreto\scripts\bus_stop_crossing.py", line 596, in run_sumo_with_stop_log
+    traci.simulationStep()
+  File "<venv>\Lib\site-packages\traci\main.py", line 200, in simulationStep
+    connection.check().simulationStep(step)
+  File "<venv>\Lib\site-packages\traci\connection.py", line 379, in simulationStep
+    result = self._sendCmd(tc.CMD_SIMSTEP, None, None, "D", step)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<venv>\Lib\site-packages\traci\connection.py", line 235, in _sendCmd
+    return self._sendExact()
+           ^^^^^^^^^^^^^^^^^
+  File "<venv>\Lib\site-packages\traci\connection.py", line 139, in _sendExact
+    raise FatalTraCIError("Connection closed by SUMO.")
+traci.exceptions.FatalTraCIError: Connection closed by SUMO.
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<review>\dwell_check.py", line 267, in <module>
+    main()
+  File "<review>\dwell_check.py", line 257, in main
+    simulate(sim_root, SEEDS, DWELL_DELTAS_S, "dwell")
+  File "<review>\dwell_check.py", line 85, in simulate
+    for rrow, srows in pool.map(_job, jobs):
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\concurrent\futures\process.py", line 636, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "<python>\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+traci.exceptions.FatalTraCIError: Connection closed by SUMO.
+2027-01-01T21:25:59Z

@@ -1,0 +1,8 @@
+........                                                                 [100%]
+============================= slowest 3 durations =============================
+16.12s call     tests/test_bus_stop_crossing.py::test_live_sumo_run_logs_paraiso_stops_and_is_safe
+0.99s call     tests/test_bus_stop_crossing.py::test_paraiso_geometry_and_busway_clearance_match_osm_and_sumo
+0.04s call     tests/test_bus_stop_crossing.py::test_committed_runs_repeat_baseline_and_outputs_stay_in_sync
+8 passed in 20.63s
+........                                                                 [100%]
+8 passed in 62.39s (0:01:02)

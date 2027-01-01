@@ -1,0 +1,184 @@
+2027-01-01T20:40:35Z
+1/160 EXP-00 shift= +0s seed=42 veh_h=94.32 tele=0 coll=0 stops=86
+2/160 EXP-00 shift= +0s seed=43 veh_h=102.02 tele=0 coll=0 stops=86
+3/160 EXP-00 shift= +0s seed=44 veh_h=102.84 tele=0 coll=0 stops=86
+4/160 EXP-00 shift= +0s seed=45 veh_h=101.6 tele=0 coll=0 stops=86
+5/160 EXP-00 shift= +0s seed=46 veh_h=102.28 tele=0 coll=0 stops=86
+6/160 EXP-00 shift= +0s seed=47 veh_h=96.87 tele=0 coll=0 stops=86
+7/160 EXP-00 shift= +0s seed=48 veh_h=106.85 tele=0 coll=0 stops=86
+8/160 EXP-00 shift= +0s seed=49 veh_h=115.91 tele=0 coll=0 stops=86
+9/160 EXP-00 shift= +0s seed=50 veh_h=104.68 tele=0 coll=0 stops=86
+10/160 EXP-00 shift= +0s seed=51 veh_h=94.78 tele=0 coll=0 stops=86
+11/160 EXP-00 shift= +0s seed=52 veh_h=99.44 tele=0 coll=0 stops=86
+12/160 EXP-00 shift= +0s seed=53 veh_h=92.46 tele=0 coll=0 stops=86
+13/160 EXP-00 shift= +0s seed=54 veh_h=101.34 tele=0 coll=0 stops=86
+14/160 EXP-00 shift= +0s seed=55 veh_h=92.2 tele=0 coll=0 stops=86
+15/160 EXP-00 shift= +0s seed=56 veh_h=98.78 tele=0 coll=0 stops=86
+16/160 EXP-00 shift= +0s seed=57 veh_h=94.5 tele=0 coll=0 stops=86
+17/160 EXP-00 shift= +0s seed=58 veh_h=97.04 tele=0 coll=0 stops=86
+18/160 EXP-00 shift= +0s seed=59 veh_h=98.39 tele=0 coll=0 stops=86
+19/160 EXP-00 shift= +0s seed=60 veh_h=97.89 tele=0 coll=0 stops=86
+20/160 EXP-00 shift= +0s seed=61 veh_h=101.98 tele=0 coll=0 stops=86
+21/160 EXP-00 shift=-30s seed=42 veh_h=96.63 tele=0 coll=0 stops=86
+22/160 EXP-00 shift=-30s seed=43 veh_h=103.25 tele=0 coll=0 stops=86
+23/160 EXP-00 shift=-30s seed=44 veh_h=101.57 tele=0 coll=0 stops=86
+24/160 EXP-00 shift=-30s seed=45 veh_h=96.25 tele=0 coll=0 stops=86
+25/160 EXP-00 shift=-30s seed=46 veh_h=107.21 tele=0 coll=0 stops=86
+26/160 EXP-00 shift=-30s seed=47 veh_h=100.34 tele=0 coll=0 stops=86
+27/160 EXP-00 shift=-30s seed=48 veh_h=104.67 tele=0 coll=0 stops=86
+28/160 EXP-00 shift=-30s seed=49 veh_h=117.92 tele=0 coll=0 stops=86
+29/160 EXP-00 shift=-30s seed=50 veh_h=106.17 tele=0 coll=0 stops=86
+30/160 EXP-00 shift=-30s seed=51 veh_h=97.07 tele=0 coll=0 stops=86
+31/160 EXP-00 shift=-30s seed=52 veh_h=104.77 tele=0 coll=0 stops=86
+32/160 EXP-00 shift=-30s seed=53 veh_h=94.79 tele=0 coll=0 stops=86
+33/160 EXP-00 shift=-30s seed=54 veh_h=101.98 tele=0 coll=0 stops=86
+34/160 EXP-00 shift=-30s seed=55 veh_h=94.67 tele=0 coll=0 stops=86
+35/160 EXP-00 shift=-30s seed=56 veh_h=107.77 tele=0 coll=0 stops=86
+36/160 EXP-00 shift=-30s seed=57 veh_h=98.83 tele=0 coll=0 stops=86
+37/160 EXP-00 shift=-30s seed=58 veh_h=99.08 tele=0 coll=0 stops=86
+38/160 EXP-00 shift=-30s seed=59 veh_h=101.17 tele=0 coll=0 stops=86
+39/160 EXP-00 shift=-30s seed=60 veh_h=101.35 tele=0 coll=0 stops=86
+40/160 EXP-00 shift=-30s seed=61 veh_h=99.65 tele=0 coll=0 stops=86
+41/160 EXP-00 shift=-45s seed=42 veh_h=95.62 tele=0 coll=0 stops=86
+42/160 EXP-00 shift=-45s seed=43 veh_h=104.44 tele=0 coll=0 stops=86
+43/160 EXP-00 shift=-45s seed=44 veh_h=96.3 tele=0 coll=0 stops=86
+44/160 EXP-00 shift=-45s seed=45 veh_h=99.82 tele=0 coll=0 stops=86
+45/160 EXP-00 shift=-45s seed=46 veh_h=105.21 tele=0 coll=0 stops=86
+46/160 EXP-00 shift=-45s seed=47 veh_h=100.24 tele=0 coll=0 stops=86
+47/160 EXP-00 shift=-45s seed=48 veh_h=108.76 tele=0 coll=0 stops=86
+48/160 EXP-00 shift=-45s seed=49 veh_h=116.94 tele=0 coll=0 stops=86
+49/160 EXP-00 shift=-45s seed=50 veh_h=109.54 tele=0 coll=0 stops=86
+50/160 EXP-00 shift=-45s seed=51 veh_h=98.67 tele=0 coll=0 stops=86
+51/160 EXP-00 shift=-45s seed=52 veh_h=103.46 tele=0 coll=0 stops=86
+52/160 EXP-00 shift=-45s seed=53 veh_h=94.54 tele=0 coll=0 stops=86
+53/160 EXP-00 shift=-45s seed=54 veh_h=101.76 tele=0 coll=0 stops=86
+54/160 EXP-00 shift=-45s seed=55 veh_h=95.36 tele=0 coll=0 stops=86
+55/160 EXP-00 shift=-45s seed=56 veh_h=110.3 tele=0 coll=0 stops=86
+56/160 EXP-00 shift=-45s seed=57 veh_h=99.61 tele=0 coll=0 stops=86
+57/160 EXP-00 shift=-45s seed=58 veh_h=98.57 tele=0 coll=0 stops=86
+58/160 EXP-00 shift=-45s seed=59 veh_h=103.41 tele=0 coll=0 stops=86
+59/160 EXP-00 shift=-45s seed=60 veh_h=103.0 tele=0 coll=0 stops=86
+60/160 EXP-00 shift=-45s seed=61 veh_h=112.65 tele=0 coll=0 stops=86
+61/160 EXP-00 shift=-75s seed=42 veh_h=97.93 tele=0 coll=0 stops=86
+62/160 EXP-00 shift=-75s seed=43 veh_h=102.04 tele=0 coll=0 stops=86
+63/160 EXP-00 shift=-75s seed=44 veh_h=95.7 tele=0 coll=0 stops=86
+64/160 EXP-00 shift=-75s seed=45 veh_h=99.89 tele=0 coll=0 stops=86
+65/160 EXP-00 shift=-75s seed=46 veh_h=104.34 tele=0 coll=0 stops=86
+66/160 EXP-00 shift=-75s seed=47 veh_h=100.65 tele=0 coll=0 stops=86
+67/160 EXP-00 shift=-75s seed=48 veh_h=105.43 tele=0 coll=0 stops=86
+68/160 EXP-00 shift=-75s seed=49 veh_h=118.91 tele=0 coll=0 stops=86
+69/160 EXP-00 shift=-75s seed=50 veh_h=104.49 tele=0 coll=0 stops=86
+70/160 EXP-00 shift=-75s seed=51 veh_h=96.27 tele=0 coll=0 stops=86
+71/160 EXP-00 shift=-75s seed=52 veh_h=102.97 tele=0 coll=0 stops=86
+72/160 EXP-00 shift=-75s seed=53 veh_h=95.45 tele=0 coll=0 stops=86
+73/160 EXP-00 shift=-75s seed=54 veh_h=101.38 tele=0 coll=0 stops=86
+74/160 EXP-00 shift=-75s seed=55 veh_h=95.25 tele=0 coll=0 stops=86
+75/160 EXP-00 shift=-75s seed=56 veh_h=104.93 tele=0 coll=0 stops=86
+76/160 EXP-00 shift=-75s seed=57 veh_h=100.11 tele=0 coll=0 stops=86
+77/160 EXP-00 shift=-75s seed=58 veh_h=95.44 tele=0 coll=0 stops=86
+78/160 EXP-00 shift=-75s seed=59 veh_h=100.77 tele=0 coll=0 stops=86
+79/160 EXP-00 shift=-75s seed=60 veh_h=101.23 tele=0 coll=0 stops=86
+80/160 EXP-00 shift=-75s seed=61 veh_h=103.99 tele=0 coll=0 stops=86
+81/160 EXP-02 shift= +0s seed=42 veh_h=59.11 tele=0 coll=0 stops=86
+82/160 EXP-02 shift= +0s seed=43 veh_h=58.31 tele=0 coll=0 stops=86
+83/160 EXP-02 shift= +0s seed=44 veh_h=58.5 tele=0 coll=0 stops=86
+84/160 EXP-02 shift= +0s seed=45 veh_h=63.48 tele=0 coll=0 stops=86
+85/160 EXP-02 shift= +0s seed=46 veh_h=69.12 tele=0 coll=0 stops=86
+86/160 EXP-02 shift= +0s seed=47 veh_h=63.44 tele=0 coll=0 stops=86
+87/160 EXP-02 shift= +0s seed=48 veh_h=73.52 tele=0 coll=0 stops=86
+88/160 EXP-02 shift= +0s seed=49 veh_h=80.15 tele=0 coll=0 stops=86
+89/160 EXP-02 shift= +0s seed=50 veh_h=69.81 tele=0 coll=0 stops=86
+90/160 EXP-02 shift= +0s seed=51 veh_h=59.73 tele=0 coll=0 stops=86
+91/160 EXP-02 shift= +0s seed=52 veh_h=65.73 tele=0 coll=0 stops=86
+92/160 EXP-02 shift= +0s seed=53 veh_h=56.66 tele=0 coll=0 stops=86
+93/160 EXP-02 shift= +0s seed=54 veh_h=64.46 tele=0 coll=0 stops=86
+94/160 EXP-02 shift= +0s seed=55 veh_h=57.8 tele=0 coll=0 stops=86
+95/160 EXP-02 shift= +0s seed=56 veh_h=61.34 tele=0 coll=0 stops=86
+96/160 EXP-02 shift= +0s seed=57 veh_h=60.29 tele=0 coll=0 stops=86
+97/160 EXP-02 shift= +0s seed=58 veh_h=60.52 tele=0 coll=0 stops=86
+98/160 EXP-02 shift= +0s seed=59 veh_h=61.04 tele=0 coll=0 stops=86
+99/160 EXP-02 shift= +0s seed=60 veh_h=61.25 tele=0 coll=0 stops=86
+100/160 EXP-02 shift= +0s seed=61 veh_h=67.63 tele=0 coll=0 stops=86
+101/160 EXP-02 shift=-30s seed=42 veh_h=59.42 tele=0 coll=0 stops=86
+102/160 EXP-02 shift=-30s seed=43 veh_h=63.14 tele=0 coll=0 stops=86
+103/160 EXP-02 shift=-30s seed=44 veh_h=58.44 tele=0 coll=0 stops=86
+104/160 EXP-02 shift=-30s seed=45 veh_h=61.13 tele=0 coll=0 stops=86
+105/160 EXP-02 shift=-30s seed=46 veh_h=65.5 tele=0 coll=0 stops=86
+106/160 EXP-02 shift=-30s seed=47 veh_h=63.45 tele=0 coll=0 stops=86
+107/160 EXP-02 shift=-30s seed=48 veh_h=72.96 tele=0 coll=0 stops=86
+108/160 EXP-02 shift=-30s seed=49 veh_h=80.63 tele=0 coll=0 stops=86
+109/160 EXP-02 shift=-30s seed=50 veh_h=72.44 tele=0 coll=0 stops=86
+110/160 EXP-02 shift=-30s seed=51 veh_h=60.19 tele=0 coll=0 stops=86
+111/160 EXP-02 shift=-30s seed=52 veh_h=63.88 tele=0 coll=0 stops=86
+112/160 EXP-02 shift=-30s seed=53 veh_h=57.42 tele=0 coll=0 stops=86
+113/160 EXP-02 shift=-30s seed=54 veh_h=65.85 tele=0 coll=0 stops=86
+114/160 EXP-02 shift=-30s seed=55 veh_h=59.78 tele=0 coll=0 stops=86
+115/160 EXP-02 shift=-30s seed=56 veh_h=62.1 tele=0 coll=0 stops=86
+116/160 EXP-02 shift=-30s seed=57 veh_h=58.78 tele=0 coll=0 stops=86
+117/160 EXP-02 shift=-30s seed=58 veh_h=60.81 tele=0 coll=0 stops=86
+118/160 EXP-02 shift=-30s seed=59 veh_h=62.43 tele=0 coll=0 stops=86
+119/160 EXP-02 shift=-30s seed=60 veh_h=60.98 tele=0 coll=0 stops=86
+120/160 EXP-02 shift=-30s seed=61 veh_h=59.04 tele=0 coll=0 stops=86
+121/160 EXP-02 shift=-45s seed=42 veh_h=65.68 tele=0 coll=0 stops=86
+122/160 EXP-02 shift=-45s seed=43 veh_h=65.15 tele=0 coll=0 stops=86
+123/160 EXP-02 shift=-45s seed=44 veh_h=63.99 tele=0 coll=0 stops=86
+124/160 EXP-02 shift=-45s seed=45 veh_h=67.25 tele=0 coll=0 stops=86
+125/160 EXP-02 shift=-45s seed=46 veh_h=74.61 tele=0 coll=0 stops=86
+126/160 EXP-02 shift=-45s seed=47 veh_h=68.8 tele=0 coll=0 stops=86
+127/160 EXP-02 shift=-45s seed=48 veh_h=77.78 tele=0 coll=0 stops=86
+128/160 EXP-02 shift=-45s seed=49 veh_h=86.35 tele=0 coll=0 stops=86
+129/160 EXP-02 shift=-45s seed=50 veh_h=74.83 tele=0 coll=0 stops=86
+130/160 EXP-02 shift=-45s seed=51 veh_h=65.39 tele=0 coll=0 stops=86
+131/160 EXP-02 shift=-45s seed=52 veh_h=71.62 tele=0 coll=0 stops=86
+132/160 EXP-02 shift=-45s seed=53 veh_h=62.06 tele=0 coll=0 stops=86
+133/160 EXP-02 shift=-45s seed=54 veh_h=70.28 tele=0 coll=0 stops=86
+134/160 EXP-02 shift=-45s seed=55 veh_h=63.25 tele=0 coll=0 stops=86
+135/160 EXP-02 shift=-45s seed=56 veh_h=68.11 tele=0 coll=0 stops=86
+136/160 EXP-02 shift=-45s seed=57 veh_h=65.37 tele=0 coll=0 stops=86
+137/160 EXP-02 shift=-45s seed=58 veh_h=63.9 tele=0 coll=0 stops=86
+138/160 EXP-02 shift=-45s seed=59 veh_h=69.61 tele=0 coll=0 stops=86
+139/160 EXP-02 shift=-45s seed=60 veh_h=67.41 tele=0 coll=0 stops=86
+140/160 EXP-02 shift=-45s seed=61 veh_h=65.61 tele=0 coll=0 stops=86
+141/160 EXP-02 shift=-75s seed=42 veh_h=79.11 tele=0 coll=0 stops=86
+142/160 EXP-02 shift=-75s seed=43 veh_h=79.6 tele=0 coll=0 stops=86
+143/160 EXP-02 shift=-75s seed=44 veh_h=77.51 tele=0 coll=0 stops=86
+144/160 EXP-02 shift=-75s seed=45 veh_h=79.16 tele=0 coll=0 stops=86
+145/160 EXP-02 shift=-75s seed=46 veh_h=86.99 tele=0 coll=0 stops=86
+146/160 EXP-02 shift=-75s seed=47 veh_h=79.99 tele=0 coll=0 stops=86
+147/160 EXP-02 shift=-75s seed=48 veh_h=89.61 tele=0 coll=0 stops=86
+148/160 EXP-02 shift=-75s seed=49 veh_h=99.72 tele=0 coll=0 stops=86
+149/160 EXP-02 shift=-75s seed=50 veh_h=88.16 tele=0 coll=0 stops=86
+150/160 EXP-02 shift=-75s seed=51 veh_h=79.98 tele=0 coll=0 stops=86
+151/160 EXP-02 shift=-75s seed=52 veh_h=82.11 tele=0 coll=0 stops=86
+152/160 EXP-02 shift=-75s seed=53 veh_h=75.76 tele=0 coll=0 stops=86
+153/160 EXP-02 shift=-75s seed=54 veh_h=80.9 tele=0 coll=0 stops=86
+154/160 EXP-02 shift=-75s seed=55 veh_h=77.33 tele=0 coll=0 stops=86
+155/160 EXP-02 shift=-75s seed=56 veh_h=87.15 tele=0 coll=0 stops=86
+156/160 EXP-02 shift=-75s seed=57 veh_h=79.18 tele=0 coll=0 stops=86
+157/160 EXP-02 shift=-75s seed=58 veh_h=79.06 tele=0 coll=0 stops=86
+158/160 EXP-02 shift=-75s seed=59 veh_h=83.54 tele=0 coll=0 stops=86
+159/160 EXP-02 shift=-75s seed=60 veh_h=80.55 tele=0 coll=0 stops=86
+160/160 EXP-02 shift=-75s seed=61 veh_h=83.38 tele=0 coll=0 stops=86
+ Retrying in 1 seconds
+ Retrying in 1 seconds
+ Retrying in 1 seconds
+ Retrying in 1 seconds
+ Retrying in 1 seconds
+ Retrying in 1 seconds
+Could not connect to TraCI server at localhost:35341 [WinError 10061] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+ Retrying in 1 seconds
+Could not connect to TraCI server at localhost:35341 [WinError 10061] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+ Retrying in 1 seconds
+
+=== EXP-00 ===
+  shift= +0s | East(41.3m)=14.0%/3.26m | EastOpp(74.2m)=23.4%/3.97m | West(45.7m)=41.7%/5.16m | d_veh_h=+0.00±0.00 | d_car_nb= +0.0±0.0s
+  shift=-30s | East(41.3m)= 8.0%/2.92m | EastOpp(74.2m)=20.4%/3.85m | West(45.7m)=41.8%/5.16m | d_veh_h=+1.95±1.45 | d_car_nb=+11.0±8.0s
+  shift=-45s | East(41.3m)= 7.0%/2.91m | EastOpp(74.2m)=21.4%/3.93m | West(45.7m)=41.8%/5.17m | d_veh_h=+3.10±1.80 | d_car_nb=+17.3±10.0s
+  shift=-75s | East(41.3m)=12.6%/3.29m | EastOpp(74.2m)=28.5%/4.35m | West(45.7m)=41.8%/5.16m | d_veh_h=+1.55±1.42 | d_car_nb= +8.9±7.8s
+
+=== EXP-02 ===
+  shift= +0s | East(41.3m)=16.7%/3.48m | EastOpp(74.2m)=30.6%/4.47m | West(45.7m)=43.9%/5.37m | d_veh_h=+0.00±0.00 | d_car_nb= +0.0±0.0s
+  shift=-30s | East(41.3m)=17.9%/3.61m | EastOpp(74.2m)=28.3%/4.37m | West(45.7m)=43.9%/5.37m | d_veh_h=-0.18±1.26 | d_car_nb= -0.9±7.0s
+  shift=-45s | East(41.3m)=16.4%/3.51m | EastOpp(74.2m)=26.1%/4.22m | West(45.7m)=44.0%/5.39m | d_veh_h=+5.26±0.96 | d_car_nb=+29.2±5.4s
+  shift=-75s | East(41.3m)= 9.8%/3.06m | EastOpp(74.2m)=21.3%/3.86m | West(45.7m)=44.1%/5.40m | d_veh_h=+18.84±1.17 | d_car_nb=+105.1±6.5s
+2027-01-01T21:22:41Z

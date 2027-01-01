@@ -1,0 +1,7 @@
+results/bus_stop_crossing_runs.csv: committed rows 160, rerun rows 160, keys only in one 0, rows that differ in any column 0
+results/bus_stop_crossing_stops.csv: committed rows 13760, rerun rows 13760, keys only in one 0, rows that differ in any column 0
+results/bus_stop_crossing_runs.csv: byte-identical (sha256 9ad11b09bdda3359)
+results/bus_stop_crossing_stops.csv: byte-identical (sha256 a2b10853ed38be62)
+results/bus_stop_crossing_summary.json: byte-identical (sha256 959c5cb1a4c7dc8e)
+docs/figures/paraiso-timing.svg: byte-identical (sha256 5548a1512f9187cf)
+web/bus-stop-data.js: byte-identical (sha256 db5b5e0cdae6edcd)
