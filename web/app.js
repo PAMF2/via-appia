@@ -287,10 +287,11 @@
 
       // Show pill labels for key stations/roundabout (avoid cluttering all 9 Pereira Barreto signals)
       if (lm.kind !== "signal" || sd.landmarks.length <= 4) {
+        const side = lm.lng < (sd.bounds[0][1] + sd.bounds[1][1]) / 2 ? "west" : "east";
         const lmIcon = L.divIcon({
           className: "",
           iconSize: [0, 0],
-          html: `<div class="va-lm lm-${lm.kind}"><span class="va-lm-dot"></span><span>${esc(lm.name)}</span></div>`,
+          html: `<div class="va-lm lm-${lm.kind} lm-${side}"><span class="va-lm-dot"></span><span>${esc(lm.name)}</span></div>`,
         });
         L.marker([lm.lat, lm.lng], { icon: lmIcon, interactive: false }).addTo(landmarkLayer);
       }
@@ -347,9 +348,10 @@
 
     if (fit && sd.bounds) {
       const isMob = window.innerWidth <= 820;
+      if (isMob) $("#stage").scrollIntoView();
       map.fitBounds(sd.bounds, {
-        paddingTopLeft: isMob ? [18, 52] : [48, 72],
-        paddingBottomRight: isMob ? [18, 155] : [64, 195],
+        paddingTopLeft: isMob ? [18, 64] : [48, 72],
+        paddingBottomRight: isMob ? [46, 26] : [64, 195],
         maxZoom: isBh ? 17 : 15,
         animate: true,
         duration: 0.65,
@@ -568,6 +570,7 @@
     $("#stage").classList.add("ws-open");
     $("#workspace").hidden = false;
     $("#mapCompareBar").hidden = true;
+    if (window.innerWidth <= 820) $("#stage").scrollIntoView();
     const activeTitle = workspaceSecondary ? loc(s.secondaryViewer.title) : loc(s.title);
     $("#wsTitle").textContent = activeTitle;
     $("#wsSub").textContent = `${loc(s.city)} · ${s.author}`;

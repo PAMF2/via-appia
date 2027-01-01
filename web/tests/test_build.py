@@ -81,6 +81,31 @@ class TestWebHubBuild(unittest.TestCase):
             ph_kpi = next(k["v"] for k in wave_kpis if "Person-Hours" in k["l"])
             self.assertEqual(ph_kpi, f"{exp02['delta_pct_person_hours_lost']:+.1f}%")
 
+            pb = next(s for s in manifest["studies"] if s["id"] == "santo-andre-pereira-barreto")
+            walking = json.loads(
+                (REPO_ROOT / pb["repoPath"] / "results/walking_speed_summary.json").read_text(encoding="utf-8")
+            )
+            delays = walking["cost"]["EXP-02"]["total"]
+            for lang in ("en", "pt"):
+                note = pb["whoGainedWhoWaited"][lang][-1]
+                self.assertIn(f"{walking['slow_cycle_s']:g} s", note)
+                for mode in ("car", "bus_passenger"):
+                    change = f"{delays[mode]['change_s']:+.1f} s"
+                    self.assertIn(change.replace(".", ",") if lang == "pt" else change, note)
+
+    def test_crossing_notes_follow_the_limiting_signal_and_walking_pace(self) -> None:
+        notes = build.crossing_notes({
+            "slow_speed_ms": 0.8, "cycle_s": 150, "slow_cycle_s": 165,
+            "shortest_cycle_s": {"speeds_ms": [0.8, 0.9], "S01": [162, 149], "S05": [160, 154]},
+            "cost": {"EXP-02": {"total": {"car": {"change_s": 2.5}, "bus_passenger": {"change_s": -1.5}}}},
+        })
+        for note in notes.values():
+            self.assertIn("S01", note)
+            self.assertIn("162 s", note)
+            self.assertIn("165 s", note)
+        self.assertIn("0.8 m/s", notes["en"])
+        self.assertIn("-1,5 s", notes["pt"])
+
 
 if __name__ == "__main__":
     unittest.main()

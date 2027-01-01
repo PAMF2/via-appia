@@ -493,6 +493,30 @@ def build_av_dos_estados(repo_root: Path) -> dict:
     }
 
 
+def crossing_notes(summary: dict) -> dict[str, str]:
+    """Use the same crossing times and green-wave delays as the walking-speed viewer."""
+    speed = summary["slow_speed_ms"]
+    cycles = summary["shortest_cycle_s"]
+    index = cycles["speeds_ms"].index(speed)
+    minimum, signal = max((times[index], key) for key, times in cycles.items() if key != "speeds_ms")
+    base, slow = summary["cycle_s"], summary["slow_cycle_s"]
+    cost = summary["cost"]["EXP-02"]["total"]
+    car = f"{cost['car']['change_s']:+.1f}"
+    bus = f"{cost['bus_passenger']['change_s']:+.1f}"
+    return {
+        "en": (
+            f"At {speed:g} m/s, {signal} needs at least {minimum:g} s. The study tested a {slow:g} s cycle "
+            f"instead of {base:g} s. With the green wave, the average change in delay was {car} s per car "
+            f"and {bus} s per bus passenger."
+        ),
+        "pt": (
+            f"A {str(speed).replace('.', ',')} m/s, o {signal} precisa de pelo menos {minimum:g} s. "
+            f"O estudo testou um ciclo de {slow:g} s em vez de {base:g} s. Com a onda verde, a variação média "
+            f"do atraso foi de {car.replace('.', ',')} s por carro e {bus.replace('.', ',')} s por passageiro de ônibus."
+        ),
+    }
+
+
 def build_site(repo_root: Path, out_dir: Path) -> dict:
     """Assemble a self-contained static Via Appia Web Hub inside out_dir."""
     if out_dir.exists():
@@ -530,6 +554,11 @@ def build_site(repo_root: Path, out_dir: Path) -> dict:
     )
 
     manifest = json.loads((repo_root / "web" / "studies.json").read_text(encoding="utf-8"))
+    pb = next(study for study in manifest["studies"] if study["id"] == "santo-andre-pereira-barreto")
+    walking = json.loads((pb_web.parent / "results" / "walking_speed_summary.json").read_text(encoding="utf-8"))
+    for lang, note in crossing_notes(walking).items():
+        pb["whoGainedWhoWaited"][lang].append(note)
+
     streets = {
         "santo-andre-av-dos-estados": build_av_dos_estados(repo_root),
         "santo-andre-pereira-barreto": build_pereira_barreto(repo_root),

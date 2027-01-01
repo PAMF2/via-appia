@@ -62,8 +62,8 @@
       "viewerUrl": "sims/pereira-barreto/index.html",
       "supportsLang": true,
       "secondaryViewer": {
-        "label": { "en": "Test slower-walker crossings (PR #15)", "pt": "Testar travessias lentas (PR #15)" },
-        "shortLabel": { "en": "Crossings (PR #15)", "pt": "Travessias (PR #15)" },
+        "label": { "en": "Test slower walking speeds", "pt": "Testar travessias em ritmo mais lento" },
+        "shortLabel": { "en": "Crossings", "pt": "Travessias" },
         "viewerUrl": "sims/pereira-barreto/crossing.html",
         "title": { "en": "Av. Pereira Barreto — Pedestrian Crossing Pace", "pt": "Av. Pereira Barreto — Ritmo de Travessia" },
         "supportsLang": true
@@ -91,13 +91,11 @@
       "whoGainedWhoWaited": {
         "en": [
           "Fair green wave (EXP-02, v0.6): −36.3% vehicle-hours, −17.9% person-hours, +7.3% NB / −2.6% SB ABD speed, −4.8% side queue vs. ref, pedestrian wait flat (+0.05 s).",
-          "Stealing +15s green (EXP-01, v0.6): −22.7% person-hours (both bus directions faster), but cross-street queues grow +7.1% and pedestrian waits rise +5.3 s (+8.2%).",
-          "Slower-walker crossings (PR #15): retiming crossings from 1.1 to 0.9 m/s still fits the 150s cycle (2s spare at S05), adding +17–20s/car and +22–38s/bus rider in EXP-02; 0.8 m/s overflows S05."
+          "Stealing +15s green (EXP-01, v0.6): −22.7% person-hours (both bus directions faster), but cross-street queues grow +7.1% and pedestrian waits rise +5.3 s (+8.2%)."
         ],
         "pt": [
           "Onda verde justa (EXP-02, v0.6): −36,3% h-veículo, −17,9% horas-pessoa, ABD +7,3% norte / −2,6% sul, fila lateral −4,8% vs. ref., pedestres estáveis (+0,05 s).",
-          "Roubar +15s de verde (EXP-01, v0.6): −22,7% horas-pessoa (ônibus mais rápidos nos dois sentidos), mas filas laterais crescem +7,1% e espera de pedestres sobe +5,3 s (+8,2%).",
-          "Travessias lentas (PR #15): ajustar de 1,1 para 0,9 m/s ainda cabe no ciclo de 150s (folga de 2s em S05), somando +17–20s/carro e +22–38s/passageiro de ônibus na EXP-02; 0,8 m/s estoura S05."
+          "Roubar +15s de verde (EXP-01, v0.6): −22,7% horas-pessoa (ônibus mais rápidos nos dois sentidos), mas filas laterais crescem +7,1% e espera de pedestres sobe +5,3 s (+8,2%)."
         ]
       },
       "stats": [
