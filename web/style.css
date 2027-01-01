@@ -319,12 +319,31 @@ header {
   font-size: 14px;
   padding: 11px 14px;
   border-radius: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   box-shadow: 0 2px 8px rgba(40, 92, 245, 0.25);
 }
 .btn-primary:hover {
   background: #1d4ed8;
   color: #fff;
+  text-decoration: none;
+}
+.btn-secondary {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  border: 1px solid #cad8ff;
+  font-weight: 660;
+  font-size: 13.5px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.btn-secondary:hover {
+  background: #dce6ff;
   text-decoration: none;
 }
 
@@ -446,6 +465,13 @@ main {
   font-size: 13px;
   font-weight: 650;
   color: var(--ink);
+}
+.map-controls-right {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .basemap-switch {
   pointer-events: auto;
@@ -577,6 +603,25 @@ main {
 .cd-btn.active.tone-warn {
   background: var(--red);
   border-color: var(--red);
+}
+.cd-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cd-sec {
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 660;
+  color: var(--blue);
+  background: var(--blue-soft);
+  border: 1px solid #cad8ff;
+  white-space: nowrap;
+}
+.cd-sec:hover {
+  background: #dce6ff;
 }
 .cd-replay {
   padding: 6px 11px;
@@ -756,6 +801,11 @@ main {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+.ws-switch button {
+  padding: 5px 10px;
+  font-size: 12px;
 }
 .btn-ghost {
   font-size: 12.5px;
