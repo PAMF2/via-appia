@@ -1,0 +1,51 @@
+Check of Tokens4Humanity/via-appia pull request #20, head 1199537d0b241132a0887568d81fe531603999e4
+
+Order of events (UTC, 2027-01-01)
+- 20:45:03  rule.md and check.py hashed (rule.sha256). No run with seeds 62-81 existed.
+- then      check.py rerun (54 rows), compare, test (160 rows), analyze.
+- The shell job had a 60-minute limit and stopped the test sweep after 64 of 160 rows.
+  I started `check.py test` again; it kept the 64 rows and ran the other 96. No run was repeated or dropped.
+
+Changes after the hash
+- check.py: only the wording of one print line in compare() (trigger counts). It said "10 of 40" because
+  it counted the 30 EXP-04 runs I did not rerun. Now it counts only the 10 I reran. No change to the runs,
+  the rule or analyze(). Hash before: 7230e652...8524 (in rule.sha256). I did not keep a copy of the
+  pre-change file. I rebuilt it by putting the old print line back; the rebuilt file has the hash
+  7230e652...8524. That rebuilt file is check.py in the first commit of this branch, next to rule.md,
+  so the one-line change is the diff of check.py between the two commits.
+- One more run after the results, as a check of the volume patch: heavy rush, always-on, seed 42, made
+  the new way (base constants times 1.25, scale 1.0), equals the committed row `1.25x_EXP04` seed 42 in all
+  54 result columns (all columns but scenario_id, demand_label, demand_scale). The row is not in test_rows.csv.
+- posthoc_joined.py: written after the results. Not part of the rule.
+
+Environment
+- Windows 10 x64, Python 3.12.13, eclipse-sumo 1.29.0 (not 1.29.0.1), traci 1.29.0, sumolib 1.29.0, pytest 9.2.0.
+- Two simulations at a time, below-normal priority, a free port per run.
+- To run from a folder outside the repository: set VA_SIM_ROOT to simulations/santo-andre-pereira-barreto.
+  Inside the repository (simulations/santo-andre-pereira-barreto/review/) nothing needs to be set.
+
+Files
+- rule.md, rule.sha256        the rule and its hash, before the new runs
+- check.py                    rerun / compare / test / analyze
+- rerun_rows.csv              54 rerun rows; compare.txt: the comparison
+- rerun_trigger_counts.json   triggers recorded per rerun EXP-04 run
+- test_rows.csv               160 new rows (row_id = volumes|policy); analyze.txt, test_summary.json
+                              In all 160 rows scenario_id, demand_label and demand_scale read `1.0x` /
+                              `1.0`, by construction: the volumes are set through the base constants.
+                              Only row_id carries the volumes.
+- posthoc_joined.py / .txt    40 seeds joined, post hoc
+- pytest.txt                  the pull request's 8 tests (LF checkout)
+- rerun.log, test.log         progress logs
+
+Defects met
+1. uv.lock pins eclipse-sumo 1.29.0.1, which has only Linux wheels on PyPI. `uv sync --frozen` fails on Windows
+   (and there is no macOS wheel either). 1.29.0 has Windows and macOS wheels and gave the same rows here.
+   pyproject.toml also sets the floor `eclipse-sumo>=1.29.0.1`, so a fresh resolve fails the same way.
+   Both files are older than this pull request. I did not run 1.29.0.1 itself.
+2. Fixed TraCI ports: 18500 + (i % 400) in run_all, 19861-19863 in the pilot, 19890.. in the test. They worked
+   here in the test run, but a taken port stops the sweep (this happened on pull request #3).
+3. No .gitattributes. On a Windows checkout with core.autocrlf=true the committed CSV gets CRLF and
+   test_committed_420_runs_match_baselines_and_all_artifacts_stay_in_sync fails on its `b"\r" not in` assert.
+   With an LF checkout all 8 tests pass.
+4. Run time: about 90 s per run here, so the 420-run sweep is about 5 hours with two workers. The README
+   gives no estimate.

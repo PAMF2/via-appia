@@ -1,0 +1,14 @@
+| Cars | Seeds | Bus-minutes saved | Cost to side streets and people on foot, person-min | Break-even, passengers per bus | Lowest load with a clear gain |
+| --- | --- | ---: | ---: | ---: | ---: |
+| both_1.0 | 42-61 | +1.72 ± 3.65 | +28.6 ± 5.4 | 16.6 | none to 200 |
+| both_1.25 | 42-61 | +8.08 ± 4.60 | +37.9 ± 6.8 | 4.7 | 12 |
+| both_1.0 | 62-81 | -0.67 ± 3.44 | +26.7 ± 3.5 | none | none to 200 |
+| both_1.25 | 62-81 | +4.41 ± 6.41 | +37.8 ± 7.4 | 8.6 | none to 200 |
+| avenue_1.25 | 62-81 | +7.07 ± 5.89 | +29.2 ± 9.0 | 4.1 | 25 |
+| side_1.25 | 62-81 | +0.54 ± 2.79 | +38.9 ± 4.3 | 72.1 | none to 200 |
+
+R1 normal rush, saving not separable from zero: HOLDS
+R2 heavy rush, saving above zero and clear gain at 24 passengers or fewer: FAILS
+R3 saving above zero with only the avenue at 1.25: True; with only the side streets at 1.25: False
+   reading: the heavy-rush saving comes from the avenue cars
+runs with a teleport, collision or unfinished trip, per line: both_1.0 42-61: 0, both_1.25 42-61: 1, both_1.0 62-81: 0, both_1.25 62-81: 0, avenue_1.25 62-81: 0, side_1.25 62-81: 0

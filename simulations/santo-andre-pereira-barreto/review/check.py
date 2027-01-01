@@ -158,8 +158,9 @@ def compare() -> None:
         for t in json.loads(study.TRIGGERS_JSON.read_text(encoding="utf-8")):
             k = f"{t['scenario_id']}|{t['seed']}"
             ref[k] = ref.get(k, 0) + 1
-        same = sum(1 for k in ref if trig.get(k) == ref[k])
-        print(f"trigger counts per EXP-04 run equal: {same} of {len(ref)}; total mine {sum(trig.values())}, committed {sum(ref.values())}")
+        same = sum(1 for k in trig if trig[k] == ref.get(k))
+        print(f"trigger counts equal in {same} of the {len(trig)} EXP-04 runs I reran; "
+              f"triggers in those runs: mine {sum(trig.values())}, committed {sum(ref[k] for k in trig if k in ref)}")
     print(f"wall time per run: median {statistics.median(float(r['wall_s']) for r in mine.values()):.0f} s")
 
 

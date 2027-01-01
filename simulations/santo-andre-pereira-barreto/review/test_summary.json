@@ -1,0 +1,74 @@
+[
+ {
+  "variant": "both_1.0",
+  "seeds": "42-61",
+  "bus_min_saved": 1.7242583333333301,
+  "bus_min_saved_ci": 3.6541589375117947,
+  "conflict_pmin": 28.58992999999998,
+  "conflict_pmin_ci": 5.382670345977387,
+  "break_even": 16.581001493395732,
+  "saved_excludes_zero": false,
+  "lowest_significant_load": null,
+  "teleports_collisions_unfinished": 0
+ },
+ {
+  "variant": "both_1.25",
+  "seeds": "42-61",
+  "bus_min_saved": 8.084524999999996,
+  "bus_min_saved_ci": 4.598603237434929,
+  "conflict_pmin": 37.8967158333334,
+  "conflict_pmin_ci": 6.797790950699195,
+  "break_even": 4.687562452133356,
+  "saved_excludes_zero": true,
+  "lowest_significant_load": 12,
+  "teleports_collisions_unfinished": 1
+ },
+ {
+  "variant": "both_1.0",
+  "seeds": "62-81",
+  "bus_min_saved": -0.6666166666666669,
+  "bus_min_saved_ci": 3.444847622771896,
+  "conflict_pmin": 26.706280833333334,
+  "conflict_pmin_ci": 3.5012247466220465,
+  "break_even": null,
+  "saved_excludes_zero": false,
+  "lowest_significant_load": null,
+  "teleports_collisions_unfinished": 0
+ },
+ {
+  "variant": "both_1.25",
+  "seeds": "62-81",
+  "bus_min_saved": 4.4091333333333385,
+  "bus_min_saved_ci": 6.408091770226539,
+  "conflict_pmin": 37.78691916666671,
+  "conflict_pmin_ci": 7.386618739686439,
+  "break_even": 8.570146627455133,
+  "saved_excludes_zero": false,
+  "lowest_significant_load": null,
+  "teleports_collisions_unfinished": 0
+ },
+ {
+  "variant": "avenue_1.25",
+  "seeds": "62-81",
+  "bus_min_saved": 7.070358333333322,
+  "bus_min_saved_ci": 5.888822955740888,
+  "conflict_pmin": 29.185389166666653,
+  "conflict_pmin_ci": 9.040444018889694,
+  "break_even": 4.127851487960893,
+  "saved_excludes_zero": true,
+  "lowest_significant_load": 25,
+  "teleports_collisions_unfinished": 0
+ },
+ {
+  "variant": "side_1.25",
+  "seeds": "62-81",
+  "bus_min_saved": 0.539683333333312,
+  "bus_min_saved_ci": 2.7917107228679305,
+  "conflict_pmin": 38.91515750000001,
+  "conflict_pmin_ci": 4.2829012724449305,
+  "break_even": 72.10739168030922,
+  "saved_excludes_zero": false,
+  "lowest_significant_load": null,
+  "teleports_collisions_unfinished": 0
+ }
+]

@@ -1,0 +1,2 @@
+both_1.0, 40 seeds: bus-minutes saved +0.53 ± 2.43; cost +27.6 ± 3.1; break-even 52.3; lowest clear load none to 200
+both_1.25, 40 seeds: bus-minutes saved +6.25 ± 3.81; cost +37.8 ± 4.8; break-even 6.1; lowest clear load 16

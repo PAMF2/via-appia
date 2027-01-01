@@ -1,0 +1,4 @@
+rows rerun: 54 of 420 committed
+rows equal in all 57 columns: 54
+trigger counts equal in 10 of the 10 EXP-04 runs I reran; triggers in those runs: mine 926, committed 926
+wall time per run: median 90 s
