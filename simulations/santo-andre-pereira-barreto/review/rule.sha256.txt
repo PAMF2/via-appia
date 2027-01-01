@@ -1,0 +1,4 @@
+rule.md sha256: 0259c2204a258f722011b841cee38c7ee2a3026a6f492bf9b21760fece3ca4af
+dwell_check.py sha256: 2cf70c68a3929dbbd554e3e1d2bba85f80a0052cae6a8ab114a2c686ae09a817
+recorded (UTC): 2027-01-01T20:43:21Z
+before: smoke run and the 240 dwell runs
